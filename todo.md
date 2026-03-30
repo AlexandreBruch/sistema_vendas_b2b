@@ -107,3 +107,11 @@
 ## Testes
 - [x] Testes unitários para routers principais (14 testes passando)
 - [x] Validação de importação de dados (1031 registros importados com 0 erros)
+
+## Correção de Data de Referência
+- [x] Adicionar coluna prevEntregaEmbarque (dt_prev_entrega_embarque) no schema e migrar banco
+- [x] Atualizar script de importação para mapear "Previsão de Entrega (Embarque)" para nova coluna
+- [x] Reimportar base nacional com nova coluna populada
+- [x] Substituir dtMov por dtPrevEntregaEmbarque em todas as queries do db.ts
+- [x] Atualizar índice do banco para nova coluna de data
+- [x] Verificar testes e ajustar referências de data

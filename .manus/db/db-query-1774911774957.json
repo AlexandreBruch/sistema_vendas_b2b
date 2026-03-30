@@ -1,0 +1,16 @@
+{
+  "query": "SELECT COUNT(*) as total, COUNT(dt_prev_entrega_embarque) as com_data, MIN(dt_prev_entrega_embarque) as min_data, MAX(dt_prev_entrega_embarque) as max_data FROM fato_vendas WHERE upload_id = 30001;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway05.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 34FW1Z1v4ziKgaC.root --database gKxsHpTv9xrwK6mgKtgnQs --execute SELECT COUNT(*) as total, COUNT(dt_prev_entrega_embarque) as com_data, MIN(dt_prev_entrega_embarque) as min_data, MAX(dt_prev_entrega_embarque) as max_data FROM fato_vendas WHERE upload_id = 30001;",
+  "rows": [
+    {
+      "total": "1031",
+      "com_data": "1031",
+      "min_data": "2026-01-06",
+      "max_data": "2026-12-20"
+    }
+  ],
+  "messages": [],
+  "stdout": "total\tcom_data\tmin_data\tmax_data\n1031\t1031\t2026-01-06\t2026-12-20\n",
+  "stderr": "",
+  "execution_time_ms": 60
+}

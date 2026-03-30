@@ -77,6 +77,7 @@ export const fatoVendas = mysqlTable(
     tipoReceita: mysqlEnum("tipo_receita", ["VENDA_FIRME", "FORECAST", "NOVO_PROJETO", "DEVOLUCAO"]).notNull(),
     // Datas
     dtNeg: date("dt_neg"),
+    dtPrevEntregaEmbarque: date("dt_prev_entrega_embarque"),
     dtEntregaCliente: date("dt_entrega_cliente"),
     dtEmbarqueOriginal: date("dt_embarque_original"),
     dtMov: date("dt_mov"),
@@ -110,6 +111,7 @@ export const fatoVendas = mysqlTable(
     index("idx_fato_vendas_cod_produto").on(t.codProduto),
     index("idx_fato_vendas_vendedor").on(t.nomeVendedor),
     index("idx_fato_vendas_dt_mov").on(t.dtMov),
+    index("idx_fato_vendas_dt_prev_entrega").on(t.dtPrevEntregaEmbarque),
     index("idx_fato_vendas_tipo_receita").on(t.tipoReceita),
     index("idx_fato_vendas_mercado").on(t.mercadoVendas),
     index("idx_fato_vendas_projeto").on(t.projeto),

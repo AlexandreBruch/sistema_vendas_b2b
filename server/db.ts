@@ -77,8 +77,8 @@ function buildWhere(f: FiltrosGlobais) {
   if (f.mercado) conds.push(eq(fatoVendas.mercadoVendas, f.mercado));
   if (f.vendedor) conds.push(eq(fatoVendas.nomeVendedor, f.vendedor));
   if (f.projeto) conds.push(eq(fatoVendas.projeto, f.projeto));
-  if (f.dataInicio) conds.push(sql`${fatoVendas.dtMov} >= ${f.dataInicio}`);
-  if (f.dataFim) conds.push(sql`${fatoVendas.dtMov} <= ${f.dataFim}`);
+  if (f.dataInicio) conds.push(sql`${fatoVendas.dtPrevEntregaEmbarque} >= ${f.dataInicio}`);
+  if (f.dataFim) conds.push(sql`${fatoVendas.dtPrevEntregaEmbarque} <= ${f.dataFim}`);
   if (f.codParc) conds.push(eq(fatoVendas.codParc, f.codParc));
   if (f.grupoProduto) conds.push(eq(fatoVendas.grupoProduto, f.grupoProduto));
   if (f.tipoReceita) conds.push(eq(fatoVendas.tipoReceita, f.tipoReceita as any));
@@ -127,7 +127,7 @@ export async function getEvolucaoMensal(f: FiltrosGlobais) {
 
   return db
     .select({
-      mes: sql<string>`DATE_FORMAT(${fatoVendas.dtMov}, '%Y-%m')`,
+      mes: sql<string>`DATE_FORMAT(${fatoVendas.dtPrevEntregaEmbarque}, '%Y-%m')`,
       faturamento: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END), 0)`,
       volume: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.qtdPendenteKg} ELSE -${fatoVendas.qtdPendenteKg} END), 0)`,
       devolucoes: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 1 THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
@@ -137,8 +137,8 @@ export async function getEvolucaoMensal(f: FiltrosGlobais) {
     })
     .from(fatoVendas)
     .where(where)
-    .groupBy(sql`DATE_FORMAT(dt_mov, '%Y-%m')`)
-    .orderBy(sql`DATE_FORMAT(dt_mov, '%Y-%m')`);
+    .groupBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`)
+    .orderBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`);
 }
 
 export async function getKpisPorTipoReceita(f: FiltrosGlobais) {
@@ -184,21 +184,21 @@ export async function getEvolucaoVendedor(vendedor: string, f: FiltrosGlobais) {
   const db = await getDb();
   if (!db) return [];
   const conds = [eq(fatoVendas.nomeVendedor, vendedor)];
-  if (f.dataInicio) conds.push(sql`${fatoVendas.dtMov} >= ${f.dataInicio}`);
-  if (f.dataFim) conds.push(sql`${fatoVendas.dtMov} <= ${f.dataFim}`);
+  if (f.dataInicio) conds.push(sql`${fatoVendas.dtPrevEntregaEmbarque} >= ${f.dataInicio}`);
+  if (f.dataFim) conds.push(sql`${fatoVendas.dtPrevEntregaEmbarque} <= ${f.dataFim}`);
 
 
   return db
     .select({
-      mes: sql<string>`DATE_FORMAT(${fatoVendas.dtMov}, '%Y-%m')`,
+      mes: sql<string>`DATE_FORMAT(${fatoVendas.dtPrevEntregaEmbarque}, '%Y-%m')`,
       faturamento: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END), 0)`,
       volume: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.qtdPendenteKg} ELSE -${fatoVendas.qtdPendenteKg} END), 0)`,
       clientes: sql<number>`COUNT(DISTINCT ${fatoVendas.codParc})`,
     })
     .from(fatoVendas)
     .where(and(...conds))
-    .groupBy(sql`DATE_FORMAT(dt_mov, '%Y-%m')`)
-    .orderBy(sql`DATE_FORMAT(dt_mov, '%Y-%m')`);
+    .groupBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`)
+    .orderBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`);
 }
 
 export async function getClientesVendedor(vendedor: string) {
@@ -212,7 +212,7 @@ export async function getClientesVendedor(vendedor: string) {
       perfilParceiro: fatoVendas.perfilParceiro,
       faturamento: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END), 0)`,
       volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
-      ultimaCompra: sql<string>`MAX(${fatoVendas.dtMov})`,
+      ultimaCompra: sql<string>`MAX(${fatoVendas.dtPrevEntregaEmbarque})`,
     })
     .from(fatoVendas)
     .leftJoin(dimCliente, eq(fatoVendas.codParc, dimCliente.codParc))
@@ -238,8 +238,8 @@ export async function getListaClientes(f: FiltrosGlobais) {
       volume: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.qtdPendenteKg} ELSE 0 END), 0)`,
       produtos: sql<number>`COUNT(DISTINCT ${fatoVendas.codProduto})`,
       pedidos: sql<number>`COUNT(DISTINCT ${fatoVendas.nroUnico})`,
-      ultimaCompra: sql<string>`MAX(${fatoVendas.dtMov})`,
-      primeiraCompra: sql<string>`MIN(${fatoVendas.dtMov})`,
+      ultimaCompra: sql<string>`MAX(${fatoVendas.dtPrevEntregaEmbarque})`,
+      primeiraCompra: sql<string>`MIN(${fatoVendas.dtPrevEntregaEmbarque})`,
     })
     .from(fatoVendas)
     .leftJoin(dimCliente, eq(fatoVendas.codParc, dimCliente.codParc))
@@ -254,7 +254,7 @@ export async function getHistoricoCliente(codParc: number) {
 
   return db
     .select({
-      mes: sql<string>`DATE_FORMAT(${fatoVendas.dtMov}, '%Y-%m')`,
+      mes: sql<string>`DATE_FORMAT(${fatoVendas.dtPrevEntregaEmbarque}, '%Y-%m')`,
       faturamento: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END), 0)`,
       volume: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.qtdPendenteKg} ELSE 0 END), 0)`,
       produtos: sql<number>`COUNT(DISTINCT ${fatoVendas.codProduto})`,
@@ -262,8 +262,8 @@ export async function getHistoricoCliente(codParc: number) {
     })
     .from(fatoVendas)
     .where(eq(fatoVendas.codParc, codParc))
-    .groupBy(sql`DATE_FORMAT(dt_mov, '%Y-%m')`, fatoVendas.tipoReceita)
-    .orderBy(sql`DATE_FORMAT(dt_mov, '%Y-%m')`);
+    .groupBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`, fatoVendas.tipoReceita)
+    .orderBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`);
 }
 
 export async function getMixCliente(codParc: number) {
@@ -278,7 +278,7 @@ export async function getMixCliente(codParc: number) {
       faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
       volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
       pedidos: sql<number>`COUNT(DISTINCT ${fatoVendas.nroUnico})`,
-      ultimaCompra: sql<string>`MAX(${fatoVendas.dtMov})`,
+      ultimaCompra: sql<string>`MAX(${fatoVendas.dtPrevEntregaEmbarque})`,
     })
     .from(fatoVendas)
     .leftJoin(dimProduto, eq(fatoVendas.codProduto, dimProduto.codProduto))
@@ -314,18 +314,17 @@ export async function getEvolucaoProduto(codProduto: number, f: FiltrosGlobais) 
   const db = await getDb();
   if (!db) return [];
 
-  const mesExprP = sql<string>`DATE_FORMAT(${fatoVendas.dtMov}, '%Y-%m')`;
   return db
     .select({
-      mes: mesExprP,
+      mes: sql<string>`DATE_FORMAT(${fatoVendas.dtPrevEntregaEmbarque}, '%Y-%m')`,
       faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
       volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
       clientes: sql<number>`COUNT(DISTINCT ${fatoVendas.codParc})`,
     })
     .from(fatoVendas)
     .where(and(eq(fatoVendas.codProduto, codProduto), eq(fatoVendas.flagDevolucao, false)))
-    .groupBy(mesExprP)
-    .orderBy(mesExprP);
+    .groupBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`)
+    .orderBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`);
 }
 
 // ─── Segmentos ────────────────────────────────────────────────────────────────
@@ -352,17 +351,16 @@ export async function getEvolucaoSegmento(segmento: string) {
   const db = await getDb();
   if (!db) return [];
 
-  const mesExprS = sql<string>`DATE_FORMAT(${fatoVendas.dtMov}, '%Y-%m')`;
   return db
     .select({
-      mes: mesExprS,
+      mes: sql<string>`DATE_FORMAT(${fatoVendas.dtPrevEntregaEmbarque}, '%Y-%m')`,
       faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
       volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
     })
     .from(fatoVendas)
     .where(and(eq(fatoVendas.perfilParceiro, segmento), eq(fatoVendas.flagDevolucao, false)))
-    .groupBy(mesExprS)
-    .orderBy(mesExprS);
+    .groupBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`)
+    .orderBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`);
 }
 
 // ─── Pipeline ─────────────────────────────────────────────────────────────────

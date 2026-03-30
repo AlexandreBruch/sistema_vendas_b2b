@@ -15,6 +15,13 @@
       "when": 1774908509328,
       "tag": "0001_curious_zuras",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1774911715540,
+      "tag": "0002_heavy_sphinx",
+      "breakpoints": true
     }
   ]
 }

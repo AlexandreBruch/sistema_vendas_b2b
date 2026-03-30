@@ -103,6 +103,7 @@ async function main() {
       if (!nroUnico) continue;
 
       const dtNeg = excelDateToString(row["Dt. Neg"] ?? row["dt_neg"]);
+      const dtPrevEntregaEmbarque = excelDateToString(row["Previsão de Entrega (Embarque)"] ?? row["Previsao de Entrega (Embarque)"] ?? row["dt_prev_entrega_embarque"]);
       const dtEntregaCliente = excelDateToString(row["Dt Entrega Cliente"] ?? row["dt_entrega_cliente"]);
       const dtEmbarqueOriginal = excelDateToString(row["Dt Embarque Original"] ?? row["dt_embarque_original"]);
       const dtMovRaw = row["DTMOV"] ?? row["dtmov"];
@@ -142,7 +143,7 @@ async function main() {
 
       registros.push([
         uploadId, nroUnico, nroNota, tipmov, tipoReceita,
-        dtNeg, dtEntregaCliente, dtEmbarqueOriginal, dtMov,
+        dtNeg, dtPrevEntregaEmbarque, dtEntregaCliente, dtEmbarqueOriginal, dtMov,
         codParc, codProduto, nomeVendedor, codTop, top, projeto,
         mercadoVendas, grupoProduto, perfilParceiro, uf,
         qtdNegociada, qtdPendenteKg, valorPendente,
@@ -192,13 +193,13 @@ async function main() {
         await conn.execute(
           `INSERT INTO fato_vendas (
             upload_id, nro_unico, nro_nota, tipmov, tipo_receita,
-            dt_neg, dt_entrega_cliente, dt_embarque_original, dt_mov,
+            dt_neg, dt_prev_entrega_embarque, dt_entrega_cliente, dt_embarque_original, dt_mov,
             cod_parc, cod_produto, nome_vendedor, cod_top, top, projeto,
             mercado_vendas, grupo_produto, perfil_parceiro, uf,
             qtd_negociada, qtd_pendente_kg, valor_pendente,
             valor_icms, valor_pis, valor_cofins, vlr_st, perc_desc_bonificado,
             flag_devolucao
-          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
           ON DUPLICATE KEY UPDATE
             tipo_receita=VALUES(tipo_receita),
             valor_pendente=VALUES(valor_pendente),
