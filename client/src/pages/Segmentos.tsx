@@ -10,7 +10,7 @@ import {
 } from "recharts";
 import { Tag, TrendingUp, TrendingDown } from "lucide-react";
 
-const COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))"];
+const COLORS = ["oklch(0.65 0.20 145)", "oklch(0.62 0.18 250)", "oklch(0.75 0.18 55)", "oklch(0.65 0.22 310)", "oklch(0.65 0.22 25)"];
 
 export default function Segmentos() {
   const [filtros, setFiltros] = useState<Filtros>({});
@@ -100,9 +100,9 @@ export default function Segmentos() {
             ) : (
               <ResponsiveContainer width="100%" height={200}>
                 <LineChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="mesLabel" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
+                  <XAxis dataKey="mesLabel" tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
                   <Tooltip formatter={(v: any) => formatCurrency(v)} />
                   <Legend />
                   <Line type="monotone" dataKey="faturamento" name="Faturamento" stroke={COLORS[0]} strokeWidth={2} dot={{ r: 3 }} />
@@ -131,7 +131,7 @@ export default function Segmentos() {
                   layout="vertical"
                   margin={{ top: 5, right: 60, left: 10, bottom: 5 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
                   <XAxis type="number" tick={{ fontSize: 10 }} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
                   <YAxis type="category" dataKey="nome" tick={{ fontSize: 10 }} width={120} />
                   <Tooltip formatter={(v: any) => formatCurrency(v)} />
@@ -160,7 +160,7 @@ export default function Segmentos() {
                   layout="vertical"
                   margin={{ top: 5, right: 60, left: 10, bottom: 5 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
                   <XAxis type="number" tick={{ fontSize: 10 }} />
                   <YAxis type="category" dataKey="nome" tick={{ fontSize: 10 }} width={120} />
                   <Tooltip />

@@ -129,3 +129,10 @@
 - [x] Corrigir layout dos KPI cards para não truncar valores grandes (ajustar font-size responsivo)
 - [x] Corrigir label do filtro de data para indicar "Previsão de Entrega (Embarque)"
 - [x] Testar filtros de data início/fim e validar totais filtrados
+
+## Redesign Moderno Dark Theme
+- [x] Atualizar CSS global: tema escuro, paleta de cores, fontes Inter/Geist
+- [x] Redesenhar DashboardLayout: sidebar dark, ícones coloridos, logo, perfil
+- [x] Redesenhar KPI cards: ícones com gradiente colorido, tipografia grande, bordas sutis
+- [x] Redesenhar FiltrosGlobais com estilo dark moderno
+- [x] Aplicar estilo consistente em todas as páginas de análise

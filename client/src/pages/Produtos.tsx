@@ -149,7 +149,7 @@ export default function Produtos() {
                   ) : (
                     <ResponsiveContainer width="100%" height={180}>
                       <LineChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
                         <XAxis dataKey="mesLabel" tick={{ fontSize: 10 }} />
                         <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
                         <Tooltip formatter={(v: any) => formatCurrency(v)} />
@@ -181,7 +181,7 @@ export default function Produtos() {
                 layout="vertical"
                 margin={{ top: 5, right: 60, left: 10, bottom: 5 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
                 <XAxis type="number" tick={{ fontSize: 10 }} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
                 <YAxis type="category" dataKey="nome" tick={{ fontSize: 10 }} width={130} />
                 <Tooltip formatter={(v: any) => formatCurrency(v)} />

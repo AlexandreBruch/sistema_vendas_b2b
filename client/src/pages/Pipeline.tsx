@@ -7,7 +7,7 @@ import { formatCurrency, formatKg, formatNumber, tipoReceitaLabel } from "@/lib/
 import { FunnelChart, Funnel, LabelList, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend } from "recharts";
 import { GitFork, ArrowRight } from "lucide-react";
 
-const COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))"];
+const COLORS = ["oklch(0.65 0.20 145)", "oklch(0.62 0.18 250)", "oklch(0.75 0.18 55)"];
 
 export default function Pipeline() {
   const [filtros, setFiltros] = useState<Filtros>({});
@@ -180,9 +180,9 @@ export default function Pipeline() {
           <CardContent>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={detalhadoFormatado} margin={{ top: 5, right: 10, left: 0, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="nome" tick={{ fontSize: 11 }} angle={-15} textAnchor="end" />
-                <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
+                <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
+                <XAxis dataKey="nome" tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} angle={-15} textAnchor="end" />
+                <YAxis tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
                 <Tooltip formatter={(v: any) => formatCurrency(v)} />
                 <Legend />
                 <Bar dataKey="novoProjeto" name="Novo Projeto" fill={COLORS[2]} stackId="a" />
