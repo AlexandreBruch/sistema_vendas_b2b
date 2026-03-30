@@ -180,12 +180,15 @@
     to   { opacity: 1; transform: translateY(0); }
   }
 
-  /* ─── Stat number — large bold ─── */
+  /* ─── Stat number — compact bold ─── */
   .stat-number {
-    font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+    font-size: clamp(1.1rem, 1.6vw, 1.45rem);
     font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* ─── Sidebar active item ─── */

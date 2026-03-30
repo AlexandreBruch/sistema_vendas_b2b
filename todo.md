@@ -136,3 +136,9 @@
 - [x] Redesenhar KPI cards: ícones com gradiente colorido, tipografia grande, bordas sutis
 - [x] Redesenhar FiltrosGlobais com estilo dark moderno
 - [x] Aplicar estilo consistente em todas as páginas de análise
+
+## Correção de Layout - Cards e Filtros
+- [ ] Corrigir KPI cards: fonte responsiva que não corta valores longos (ex: R$ 9.910.000,00)
+- [ ] Padronizar altura dos KPI cards (todos iguais, sem variação por conteúdo)
+- [ ] Corrigir filtros: alinhar campos de data com os selects na mesma linha e altura
+- [ ] Garantir que os labels "ENTREGA DE" e "ENTREGA ATÉ" fiquem alinhados com os outros filtros

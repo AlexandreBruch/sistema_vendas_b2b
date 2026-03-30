@@ -2,7 +2,7 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { X, SlidersHorizontal } from "lucide-react";
+import { X, SlidersHorizontal, Calendar } from "lucide-react";
 
 export interface Filtros {
   mercado?: string;
@@ -34,23 +34,25 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
   const temFiltros = Object.values(filtros).some((v) => v !== undefined && v !== "");
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
-      <div className="flex items-center gap-2 mb-3">
+    <div className="rounded-xl border border-border bg-card px-4 py-3 space-y-2.5">
+      {/* Header */}
+      <div className="flex items-center gap-2">
         <SlidersHorizontal className="w-3.5 h-3.5 text-muted-foreground" />
         <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Filtros</span>
-        <span className="text-xs text-muted-foreground/60 ml-1">· Período por Previsão de Entrega (Embarque)</span>
+        <span className="text-xs text-muted-foreground/50">· Previsão de Entrega (Embarque)</span>
         {temFiltros && (
-          <Button variant="ghost" size="sm" onClick={limpar} className="ml-auto h-7 text-xs text-muted-foreground hover:text-foreground gap-1">
+          <Button variant="ghost" size="sm" onClick={limpar} className="ml-auto h-6 text-xs text-muted-foreground hover:text-foreground gap-1 px-2">
             <X className="w-3 h-3" />
             Limpar
           </Button>
         )}
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-2">
+      {/* Row 1: Selects */}
+      <div className="flex items-center gap-2 flex-wrap">
         <Select value={filtros.mercado ?? TODOS} onValueChange={(v) => update("mercado", v === TODOS ? undefined : v)}>
-          <SelectTrigger className="h-8 text-xs bg-background border-border">
-            <SelectValue placeholder="Mercado" />
+          <SelectTrigger className="h-8 text-xs bg-background border-border flex-1 min-w-[120px] max-w-[180px]">
+            <SelectValue placeholder="Todos os mercados" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={TODOS}>Todos os mercados</SelectItem>
@@ -59,8 +61,8 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
         </Select>
 
         <Select value={filtros.vendedor ?? TODOS} onValueChange={(v) => update("vendedor", v === TODOS ? undefined : v)}>
-          <SelectTrigger className="h-8 text-xs bg-background border-border">
-            <SelectValue placeholder="Vendedor" />
+          <SelectTrigger className="h-8 text-xs bg-background border-border flex-1 min-w-[130px] max-w-[190px]">
+            <SelectValue placeholder="Todos os vendedores" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={TODOS}>Todos os vendedores</SelectItem>
@@ -69,8 +71,8 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
         </Select>
 
         <Select value={filtros.projeto ?? TODOS} onValueChange={(v) => update("projeto", v === TODOS ? undefined : v)}>
-          <SelectTrigger className="h-8 text-xs bg-background border-border">
-            <SelectValue placeholder="Projeto" />
+          <SelectTrigger className="h-8 text-xs bg-background border-border flex-1 min-w-[120px] max-w-[180px]">
+            <SelectValue placeholder="Todos os projetos" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={TODOS}>Todos os projetos</SelectItem>
@@ -79,8 +81,8 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
         </Select>
 
         <Select value={filtros.grupoProduto ?? TODOS} onValueChange={(v) => update("grupoProduto", v === TODOS ? undefined : v)}>
-          <SelectTrigger className="h-8 text-xs bg-background border-border">
-            <SelectValue placeholder="Grupo Produto" />
+          <SelectTrigger className="h-8 text-xs bg-background border-border flex-1 min-w-[120px] max-w-[180px]">
+            <SelectValue placeholder="Todos os grupos" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={TODOS}>Todos os grupos</SelectItem>
@@ -90,8 +92,8 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
 
         {showTipoReceita && (
           <Select value={filtros.tipoReceita ?? TODOS} onValueChange={(v) => update("tipoReceita", v === TODOS ? undefined : v)}>
-            <SelectTrigger className="h-8 text-xs bg-background border-border">
-              <SelectValue placeholder="Tipo Receita" />
+            <SelectTrigger className="h-8 text-xs bg-background border-border flex-1 min-w-[110px] max-w-[160px]">
+              <SelectValue placeholder="Todos os tipos" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={TODOS}>Todos os tipos</SelectItem>
@@ -101,24 +103,27 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
             </SelectContent>
           </Select>
         )}
+      </div>
 
-        <div className="flex flex-col gap-0.5">
-          <span className="text-[10px] text-muted-foreground/60 uppercase tracking-widest">Entrega de</span>
+      {/* Row 2: Date range */}
+      <div className="flex items-center gap-3">
+        <Calendar className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] text-muted-foreground/60 uppercase tracking-wider whitespace-nowrap">De</span>
           <Input
             type="date"
             value={filtros.dataInicio ?? ""}
             onChange={(e) => update("dataInicio", e.target.value)}
-            className="h-8 text-xs bg-background border-border"
+            className="h-8 text-xs bg-background border-border w-[140px]"
           />
         </div>
-
-        <div className="flex flex-col gap-0.5">
-          <span className="text-[10px] text-muted-foreground/60 uppercase tracking-widest">Entrega até</span>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] text-muted-foreground/60 uppercase tracking-wider whitespace-nowrap">Até</span>
           <Input
             type="date"
             value={filtros.dataFim ?? ""}
             onChange={(e) => update("dataFim", e.target.value)}
-            className="h-8 text-xs bg-background border-border"
+            className="h-8 text-xs bg-background border-border w-[140px]"
           />
         </div>
       </div>

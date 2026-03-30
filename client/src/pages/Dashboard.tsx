@@ -34,17 +34,17 @@ function KpiCard({ label, sub, value, icon: Icon, iconClass, loading }: {
 }) {
   return (
     <Card className="card-hover border border-border bg-card">
-      <CardContent className="p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest mb-2">{label}</p>
-            <p className="stat-number text-foreground">{loading ? "—" : value}</p>
-            {sub && <p className="text-[11px] text-muted-foreground mt-1.5">{sub}</p>}
-          </div>
-          <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${iconClass}`}>
-            <Icon className="w-5 h-5" />
+      <CardContent className="p-4">
+        {/* Row 1: label + icon */}
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest leading-tight">{label}</p>
+          <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${iconClass}`}>
+            <Icon className="w-3.5 h-3.5" />
           </div>
         </div>
+        {/* Row 2: value */}
+        <p className="text-base font-bold text-foreground tracking-tight leading-none break-all">{loading ? "—" : value}</p>
+        {sub && <p className="text-[10px] text-muted-foreground mt-1.5">{sub}</p>}
       </CardContent>
     </Card>
   );
