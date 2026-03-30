@@ -1,0 +1,109 @@
+# Sistema de Vendas B2B - TODO
+
+## Banco de Dados e Schema
+- [x] Schema: tabela fato_vendas com todos os campos da base nacional
+- [x] Schema: dim_cliente, dim_produto, dim_vendedor, dim_segmento
+- [x] Schema: tabela uploads para controle de importações
+- [x] Schema: tabela insights para motor de IA
+- [x] Migração SQL aplicada via webdev_execute_sql
+
+## Backend - Importação de Dados
+- [x] Endpoint upload de arquivo Excel (multipart/form-data)
+- [x] Parser de XLS/XLSX com xlrd/xlsx
+- [x] Classificação automática por campo TOP (Venda/Pedido/Devolução)
+- [x] Cálculo de métricas derivadas ao importar
+- [x] Histórico de uploads com status
+
+## Backend - Dashboard Executivo
+- [x] KPIs globais: faturamento, volume KG, preço médio, clientes ativos, produtos vendidos
+- [x] Filtros globais: mercado, vendedor, projeto, data, cliente, grupo de produtos
+- [x] Comparação YoY (mesmo mês ano anterior)
+- [x] Evolução mês a mês
+- [x] Devoluções separadas com drill-down
+
+## Backend - Análise por Vendedor
+- [x] Performance individual por vendedor
+- [x] Crescimento mês a mês por vendedor
+- [x] Carteira de clientes por vendedor
+- [x] Drill-down completo por vendedor
+
+## Backend - Análise por Cliente
+- [x] Histórico de compras por cliente
+- [x] Frequência de compra por produto
+- [x] Evolução de mix de produtos
+- [x] Ticket médio e volume médio
+- [x] Status automático: ativo (<6m), em risco (6-12m), inativo (>12m)
+- [x] Score dinâmico por cliente
+
+## Backend - Análise por Produto
+- [x] Volume e faturamento por produto
+- [x] Crescimento por produto
+- [x] Penetração em clientes
+
+## Backend - Análise por Segmento
+- [x] Crescimento por segmento (perfil do parceiro)
+- [x] Identificação de segmentos em expansão/retração
+
+## Backend - Pipeline Comercial
+- [x] Funil: Novos Projetos → Forecast → Vendas Firmes
+- [x] Volume e valor por etapa
+- [x] Taxa de conversão entre etapas
+
+## Backend - Motor de IA
+- [x] Clientes com potencial não explorado
+- [x] Clientes com risco de queda de consumo
+- [x] Produtos com crescimento acelerado
+- [x] Oportunidades de aumento de volume
+- [x] Oportunidades de expansão de mix
+- [x] Segmentos em crescimento/retração
+
+## Frontend - Layout e Navegação
+- [x] DashboardLayout com sidebar para navegação
+- [x] Tema visual profissional (azul corporativo + cinza)
+- [x] Responsivo para desktop e tablet
+
+## Frontend - Dashboard Executivo
+- [x] Cards de KPIs principais com variação
+- [x] Gráfico de evolução mensal (faturamento + volume)
+- [x] Gráfico de comparação YoY
+- [x] Filtros globais funcionais
+- [x] Tabela de top clientes/produtos
+
+## Frontend - Análise por Vendedor
+- [x] Ranking de vendedores com KPIs
+- [x] Gráfico de performance individual
+- [x] Carteira de clientes por vendedor
+- [x] Drill-down com histórico
+
+## Frontend - Análise por Cliente
+- [x] Lista de clientes com status e score
+- [x] Perfil detalhado do cliente
+- [x] Gráfico de evolução de compras
+- [x] Mix de produtos comprados
+
+## Frontend - Análise por Produto
+- [x] Ranking de produtos
+- [x] Gráfico de crescimento
+- [x] Penetração em clientes
+
+## Frontend - Análise por Segmento
+- [x] Visão por segmento com crescimento
+- [x] Mapa de calor de segmentos
+
+## Frontend - Pipeline Comercial
+- [x] Funil visual de conversão
+- [x] Tabela de projetos/forecast/vendas
+
+## Frontend - Importação de Dados
+- [x] Tela de upload de Excel
+- [x] Feedback de progresso
+- [x] Histórico de importações
+
+## Frontend - Insights de IA
+- [x] Painel de insights acionáveis
+- [x] Cards por tipo de oportunidade
+- [x] Filtro por prioridade/impacto
+
+## Testes
+- [x] Testes unitários para routers principais (14 testes passando)
+- [x] Validação de importação de dados (1031 registros importados com 0 erros)
