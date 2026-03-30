@@ -2,6 +2,7 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { X, Filter } from "lucide-react";
 
 export interface Filtros {
@@ -39,14 +40,15 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
       <div className="flex items-center gap-2 mb-3">
         <Filter className="w-4 h-4 text-muted-foreground" />
         <span className="text-sm font-medium text-foreground">Filtros</span>
+        <span className="text-xs text-muted-foreground ml-1">· Período por Previsão de Entrega (Embarque)</span>
         {temFiltros && (
           <Button variant="ghost" size="sm" onClick={limpar} className="ml-auto h-7 text-xs text-muted-foreground">
             <X className="w-3 h-3 mr-1" />
-            Limpar
+            Limpar filtros
           </Button>
         )}
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3">
         {/* Mercado */}
         <Select value={filtros.mercado ?? TODOS} onValueChange={(v) => update("mercado", v === TODOS ? undefined : v)}>
           <SelectTrigger className="h-9 text-sm">
@@ -114,14 +116,27 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
           </Select>
         )}
 
-        {/* Data Início */}
-        <Input
-          type="date"
-          value={filtros.dataInicio ?? ""}
-          onChange={(e) => update("dataInicio", e.target.value)}
-          className="h-9 text-sm"
-          placeholder="Data início"
-        />
+        {/* Data Início (Previsão de Entrega) */}
+        <div className="flex flex-col gap-1">
+          <Label className="text-[10px] text-muted-foreground uppercase tracking-wide">Entrega de</Label>
+          <Input
+            type="date"
+            value={filtros.dataInicio ?? ""}
+            onChange={(e) => update("dataInicio", e.target.value)}
+            className="h-9 text-sm"
+          />
+        </div>
+
+        {/* Data Fim (Previsão de Entrega) */}
+        <div className="flex flex-col gap-1">
+          <Label className="text-[10px] text-muted-foreground uppercase tracking-wide">Entrega até</Label>
+          <Input
+            type="date"
+            value={filtros.dataFim ?? ""}
+            onChange={(e) => update("dataFim", e.target.value)}
+            className="h-9 text-sm"
+          />
+        </div>
       </div>
     </div>
   );

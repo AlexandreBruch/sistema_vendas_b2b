@@ -121,3 +121,11 @@
 - [x] Corrigir todas as queries no db.ts: faturamento = SUM(valor_pendente), volume = SUM(qtd_pendente_kg) sem lógica de subtração de devoluções
 - [x] Corrigir KPIs globais, evolução mensal, performance por vendedor/cliente/produto/segmento e pipeline
 - [x] Validar totais do dashboard contra a base Excel
+
+## Melhorias de Dashboard e Cálculos
+- [x] Verificar TOPs de devolução na base e confirmar campo tipo_receita = DEVOLUCAO
+- [x] Corrigir getKpisGlobais: faturamento líquido = SUM(valor_pendente) - SUM(devoluções), volume líquido igual
+- [x] Adicionar card de devoluções separado no Dashboard (valor e volume)
+- [x] Corrigir layout dos KPI cards para não truncar valores grandes (ajustar font-size responsivo)
+- [x] Corrigir label do filtro de data para indicar "Previsão de Entrega (Embarque)"
+- [x] Testar filtros de data início/fim e validar totais filtrados

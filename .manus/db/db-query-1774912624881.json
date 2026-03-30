@@ -1,0 +1,106 @@
+{
+  "query": "SELECT tipo_receita, top, tipmov, COUNT(*) as qtd,\n  SUM(valor_pendente) as total_valor,\n  SUM(qtd_pendente_kg) as total_kg\nFROM fato_vendas\nGROUP BY tipo_receita, top, tipmov\nORDER BY tipo_receita, top;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway05.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 34FW1Z1v4ziKgaC.root --database gKxsHpTv9xrwK6mgKtgnQs --execute SELECT tipo_receita, top, tipmov, COUNT(*) as qtd,\n  SUM(valor_pendente) as total_valor,\n  SUM(qtd_pendente_kg) as total_kg\nFROM fato_vendas\nGROUP BY tipo_receita, top, tipmov\nORDER BY tipo_receita, top;",
+  "rows": [
+    {
+      "tipo_receita": "VENDA_FIRME",
+      "top": "VENDA NF-E",
+      "tipmov": "V",
+      "qtd": "314",
+      "total_valor": "3140000.00",
+      "total_kg": "31400.000"
+    },
+    {
+      "tipo_receita": "VENDA_FIRME",
+      "top": "VENDA NF-E CONTA E ORDEM",
+      "tipmov": "V",
+      "qtd": "12",
+      "total_valor": "120000.00",
+      "total_kg": "1200.000"
+    },
+    {
+      "tipo_receita": "VENDA_FIRME",
+      "top": "VENDA NF-E CONTA E ORDEM SEM BAIXA DE ESTOQUE",
+      "tipmov": "V",
+      "qtd": "6",
+      "total_valor": "60000.00",
+      "total_kg": "600.000"
+    },
+    {
+      "tipo_receita": "FORECAST",
+      "top": "PEDIDO DE VENDA",
+      "tipmov": "P",
+      "qtd": "155",
+      "total_valor": "1550000.00",
+      "total_kg": "15500.000"
+    },
+    {
+      "tipo_receita": "FORECAST",
+      "top": "PEDIDO DE VENDA - CONTA E ORDEM",
+      "tipmov": "P",
+      "qtd": "5",
+      "total_valor": "50000.00",
+      "total_kg": "500.000"
+    },
+    {
+      "tipo_receita": "FORECAST",
+      "top": "PEDIDO DE VENDA - EXPORTAÇÃO EURO",
+      "tipmov": "P",
+      "qtd": "1",
+      "total_valor": "10000.00",
+      "total_kg": "100.000"
+    },
+    {
+      "tipo_receita": "FORECAST",
+      "top": "PEDIDO DE VENDA - MÃE",
+      "tipmov": "P",
+      "qtd": "441",
+      "total_valor": "4410000.00",
+      "total_kg": "44100.000"
+    },
+    {
+      "tipo_receita": "FORECAST",
+      "top": "PEDIDO DE VENDA - MÃE (ESTOQUE MINIMO)",
+      "tipmov": "P",
+      "qtd": "21",
+      "total_valor": "210000.00",
+      "total_kg": "2100.000"
+    },
+    {
+      "tipo_receita": "NOVO_PROJETO",
+      "top": "PEDIDO DE VENDA MÃE - NOVOS PROJETOS",
+      "tipmov": "P",
+      "qtd": "56",
+      "total_valor": "560000.00",
+      "total_kg": "5600.000"
+    },
+    {
+      "tipo_receita": "DEVOLUCAO",
+      "top": "DEVOLUÇÃO DE VENDA - NF PRÓPRIA",
+      "tipmov": "D",
+      "qtd": "2",
+      "total_valor": "20000.00",
+      "total_kg": "200.000"
+    },
+    {
+      "tipo_receita": "DEVOLUCAO",
+      "top": "DEVOLUÇÃO DE VENDA - NF PRÓPRIA (ANULAÇÃO)",
+      "tipmov": "D",
+      "qtd": "15",
+      "total_valor": "150000.00",
+      "total_kg": "1500.000"
+    },
+    {
+      "tipo_receita": "DEVOLUCAO",
+      "top": "DEVOLUÇÃO DE VENDA DE MERCADORIAS - NF TERCEIROS",
+      "tipmov": "D",
+      "qtd": "3",
+      "total_valor": "30000.00",
+      "total_kg": "300.000"
+    }
+  ],
+  "messages": [],
+  "stdout": "tipo_receita\ttop\ttipmov\tqtd\ttotal_valor\ttotal_kg\nVENDA_FIRME\tVENDA NF-E\tV\t314\t3140000.00\t31400.000\nVENDA_FIRME\tVENDA NF-E CONTA E ORDEM\tV\t12\t120000.00\t1200.000\nVENDA_FIRME\tVENDA NF-E CONTA E ORDEM SEM BAIXA DE ESTOQUE\tV\t6\t60000.00\t600.000\nFORECAST\tPEDIDO DE VENDA\tP\t155\t1550000.00\t15500.000\nFORECAST\tPEDIDO DE VENDA - CONTA E ORDEM\tP\t5\t50000.00\t500.000\nFORECAST\tPEDIDO DE VENDA - EXPORTAÇÃO EURO\tP\t1\t10000.00\t100.000\nFORECAST\tPEDIDO DE VENDA - MÃE\tP\t441\t4410000.00\t44100.000\nFORECAST\tPEDIDO DE VENDA - MÃE (ESTOQUE MINIMO)\tP\t21\t210000.00\t2100.000\nNOVO_PROJETO\tPEDIDO DE VENDA MÃE - NOVOS PROJETOS\tP\t56\t560000.00\t5600.000\nDEVOLUCAO\tDEVOLUÇÃO DE VENDA - NF PRÓPRIA\tD\t2\t20000.00\t200.000\nDEVOLUCAO\tDEVOLUÇÃO DE VENDA - NF PRÓPRIA (ANULAÇÃO)\tD\t15\t150000.00\t1500.000\nDEVOLUCAO\tDEVOLUÇÃO DE VENDA DE MERCADORIAS - NF TERCEIROS\tD\t3\t30000.00\t300.000\n",
+  "stderr": "",
+  "execution_time_ms": 60
+}

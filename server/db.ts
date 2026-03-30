@@ -93,8 +93,10 @@ export async function getKpisGlobais(f: FiltrosGlobais) {
 
   const [result] = await db
     .select({
-      faturamentoTotal: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
-      volumeTotal: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
+      faturamentoBruto: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.tipoReceita} != 'DEVOLUCAO' THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
+      volumeBruto: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.tipoReceita} != 'DEVOLUCAO' THEN ${fatoVendas.qtdPendenteKg} ELSE 0 END), 0)`,
+      faturamentoDevolucao: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.tipoReceita} = 'DEVOLUCAO' THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
+      volumeDevolucao: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.tipoReceita} = 'DEVOLUCAO' THEN ${fatoVendas.qtdPendenteKg} ELSE 0 END), 0)`,
       totalRegistros: sql<number>`COUNT(*)`,
       clientesUnicos: sql<number>`COUNT(DISTINCT ${fatoVendas.codParc})`,
       produtosUnicos: sql<number>`COUNT(DISTINCT ${fatoVendas.codProduto})`,
@@ -102,14 +104,20 @@ export async function getKpisGlobais(f: FiltrosGlobais) {
     .from(fatoVendas)
     .where(where);
 
-  const faturamentoTotal = Number(result.faturamentoTotal);
-  const volumeTotal = Number(result.volumeTotal);
-  const precoMedio = volumeTotal > 0 ? faturamentoTotal / volumeTotal : 0;
+  const faturamentoBruto = Number(result.faturamentoBruto);
+  const faturamentoDevolucao = Number(result.faturamentoDevolucao);
+  const volumeBruto = Number(result.volumeBruto);
+  const volumeDevolucao = Number(result.volumeDevolucao);
+  const faturamentoLiquido = faturamentoBruto - faturamentoDevolucao;
+  const volumeLiquido = volumeBruto - volumeDevolucao;
+  const precoMedio = volumeLiquido > 0 ? faturamentoLiquido / volumeLiquido : 0;
 
   return {
-    faturamentoTotal,
-    volumeTotal,
+    faturamentoTotal: faturamentoLiquido,
+    volumeTotal: volumeLiquido,
     precoMedio,
+    faturamentoDevolucao,
+    volumeDevolucao,
     clientesAtivos: Number(result.clientesUnicos),
     produtosVendidos: Number(result.produtosUnicos),
     totalRegistros: Number(result.totalRegistros),

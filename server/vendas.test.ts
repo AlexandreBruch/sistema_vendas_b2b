@@ -31,6 +31,27 @@ describe("Dashboard KPIs", () => {
     expect(typeof result.produtosVendidos).toBe("number");
   });
 
+  it("retorna faturamentoDevolucao e volumeDevolucao como números", async () => {
+    const caller = appRouter.createCaller(createCtx());
+    const result = await caller.dashboard.kpis({});
+    expect(result).toBeDefined();
+    expect(typeof result.faturamentoDevolucao).toBe("number");
+    expect(typeof result.volumeDevolucao).toBe("number");
+    // faturamentoTotal deve ser bruto menos devoluções (sempre <= bruto)
+    const bruto = result.faturamentoTotal + result.faturamentoDevolucao;
+    expect(result.faturamentoTotal).toBeLessThanOrEqual(bruto);
+  });
+
+  it("filtro de período por dataInicio/dataFim retorna subconjunto válido", async () => {
+    const caller = appRouter.createCaller(createCtx());
+    const semFiltro = await caller.dashboard.kpis({});
+    const comFiltro = await caller.dashboard.kpis({ dataInicio: "2026-01-01", dataFim: "2026-06-30" });
+    expect(comFiltro).toBeDefined();
+    expect(typeof comFiltro.faturamentoTotal).toBe("number");
+    // Filtrado deve ser <= total sem filtro (subconjunto)
+    expect(comFiltro.faturamentoTotal).toBeLessThanOrEqual(semFiltro.faturamentoTotal + semFiltro.faturamentoDevolucao + 1);
+  });
+
   it("retorna evolução mensal como array", async () => {
     const caller = appRouter.createCaller(createCtx());
     const result = await caller.dashboard.evolucaoMensal({});

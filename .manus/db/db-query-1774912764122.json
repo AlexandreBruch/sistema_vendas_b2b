@@ -1,0 +1,16 @@
+{
+  "query": "SELECT\n  SUM(CASE WHEN tipo_receita != 'DEVOLUCAO' THEN valor_pendente ELSE 0 END) as faturamento_bruto,\n  SUM(CASE WHEN tipo_receita = 'DEVOLUCAO' THEN valor_pendente ELSE 0 END) as total_devolucoes,\n  SUM(CASE WHEN tipo_receita != 'DEVOLUCAO' THEN valor_pendente ELSE 0 END)\n    - SUM(CASE WHEN tipo_receita = 'DEVOLUCAO' THEN valor_pendente ELSE 0 END) as faturamento_liquido,\n  SUM(CASE WHEN tipo_receita != 'DEVOLUCAO' THEN qtd_pendente_kg ELSE 0 END)\n    - SUM(CASE WHEN tipo_receita = 'DEVOLUCAO' THEN qtd_pendente_kg ELSE 0 END) as volume_liquido_kg\nFROM fato_vendas;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway05.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 34FW1Z1v4ziKgaC.root --database gKxsHpTv9xrwK6mgKtgnQs --execute SELECT\n  SUM(CASE WHEN tipo_receita != 'DEVOLUCAO' THEN valor_pendente ELSE 0 END) as faturamento_bruto,\n  SUM(CASE WHEN tipo_receita = 'DEVOLUCAO' THEN valor_pendente ELSE 0 END) as total_devolucoes,\n  SUM(CASE WHEN tipo_receita != 'DEVOLUCAO' THEN valor_pendente ELSE 0 END)\n    - SUM(CASE WHEN tipo_receita = 'DEVOLUCAO' THEN valor_pendente ELSE 0 END) as faturamento_liquido,\n  SUM(CASE WHEN tipo_receita != 'DEVOLUCAO' THEN qtd_pendente_kg ELSE 0 END)\n    - SUM(CASE WHEN tipo_receita = 'DEVOLUCAO' THEN qtd_pendente_kg ELSE 0 END) as volume_liquido_kg\nFROM fato_vendas;",
+  "rows": [
+    {
+      "faturamento_bruto": "10110000.00",
+      "total_devolucoes": "200000.00",
+      "faturamento_liquido": "9910000.00",
+      "volume_liquido_kg": "99100.000"
+    }
+  ],
+  "messages": [],
+  "stdout": "faturamento_bruto\ttotal_devolucoes\tfaturamento_liquido\tvolume_liquido_kg\n10110000.00\t200000.00\t9910000.00\t99100.000\n",
+  "stderr": "",
+  "execution_time_ms": 110
+}

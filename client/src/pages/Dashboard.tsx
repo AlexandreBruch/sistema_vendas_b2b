@@ -7,30 +7,31 @@ import { formatCurrency, formatKg, formatNumber, formatMes, tipoReceitaLabel } f
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, PieChart, Pie, Cell,
 } from "recharts";
-import { TrendingUp, Users, Package, DollarSign, Scale, AlertTriangle, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { TrendingUp, Users, Package, DollarSign, Scale, AlertTriangle, ArrowUpRight, ArrowDownRight, RotateCcw } from "lucide-react";
 
 const COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))"];
 
 function KpiCard({
-  title, value, subtitle, icon: Icon, trend, color = "primary",
+  title, value, subtitle, icon: Icon, trend, iconBg = "bg-primary/10", iconColor = "text-primary",
 }: {
-  title: string; value: string; subtitle?: string; icon: any; trend?: number; color?: string;
+  title: string; value: string; subtitle?: string; icon: any; trend?: number;
+  iconBg?: string; iconColor?: string;
 }) {
   return (
     <Card className="relative overflow-hidden">
-      <CardContent className="p-5">
-        <div className="flex items-start justify-between">
+      <CardContent className="p-4">
+        <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">{title}</p>
-            <p className="text-2xl font-bold text-foreground truncate">{value}</p>
-            {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}
+            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mb-1 leading-tight">{title}</p>
+            <p className="text-lg font-bold text-foreground leading-tight break-all">{value}</p>
+            {subtitle && <p className="text-[11px] text-muted-foreground mt-1 leading-tight">{subtitle}</p>}
           </div>
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-primary/10`}>
-            <Icon className="w-5 h-5 text-primary" />
+          <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}>
+            <Icon className={`w-4 h-4 ${iconColor}`} />
           </div>
         </div>
         {trend !== undefined && (
-          <div className={`flex items-center gap-1 mt-3 text-xs font-medium ${trend >= 0 ? "text-green-600" : "text-red-600"}`}>
+          <div className={`flex items-center gap-1 mt-2 text-xs font-medium ${trend >= 0 ? "text-green-600" : "text-red-600"}`}>
             {trend >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
             {Math.abs(trend).toFixed(1)}% vs período anterior
           </div>
@@ -56,7 +57,6 @@ export default function Dashboard() {
     vendaFirme: Number(e.vendaFirme),
     forecast: Number(e.forecast),
     novoProjeto: Number(e.novoProjeto),
-
   }));
 
   const pieData = (kpisTipo ?? [])
@@ -68,12 +68,16 @@ export default function Dashboard() {
     }));
 
   const hasData = (totalVendas ?? 0) > 0;
+  const temDevolucao = (kpis?.faturamentoDevolucao ?? 0) > 0;
 
   return (
     <div className="space-y-6 fade-in">
       <div>
         <h1 className="text-2xl font-bold text-foreground">Dashboard Executivo</h1>
-        <p className="text-sm text-muted-foreground mt-1">Visão consolidada de receita, volume e performance comercial</p>
+        <p className="text-sm text-muted-foreground mt-1">
+          Visão consolidada de receita, volume e performance comercial
+          <span className="ml-2 text-xs text-primary font-medium">· Datas por Previsão de Entrega (Embarque)</span>
+        </p>
       </div>
 
       <FiltrosGlobais filtros={filtros} onChange={setFiltros} />
@@ -90,23 +94,23 @@ export default function Dashboard() {
         </Card>
       )}
 
-      {/* KPIs */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      {/* KPIs principais */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
         <KpiCard
-          title="Faturamento Total"
+          title="Faturamento Líquido"
           value={loadingKpis ? "..." : formatCurrency(kpis?.faturamentoTotal)}
-          subtitle={undefined}
+          subtitle="Bruto − Devoluções"
           icon={DollarSign}
         />
         <KpiCard
-          title="Volume Total"
+          title="Volume Líquido"
           value={loadingKpis ? "..." : formatKg(kpis?.volumeTotal)}
-          subtitle={undefined}
+          subtitle="Bruto − Devoluções"
           icon={Scale}
         />
         <KpiCard
-          title="Preço Médio"
-          value={loadingKpis ? "..." : `${formatCurrency(kpis?.precoMedio)}/kg`}
+          title="Preço Médio/kg"
+          value={loadingKpis ? "..." : formatCurrency(kpis?.precoMedio)}
           icon={TrendingUp}
         />
         <KpiCard
@@ -120,6 +124,33 @@ export default function Dashboard() {
           icon={Package}
         />
       </div>
+
+      {/* Card de devoluções separado */}
+      {temDevolucao && (
+        <Card className="border border-red-200 bg-red-50/40 dark:bg-red-950/20 dark:border-red-900">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-red-100 dark:bg-red-900/40">
+                <RotateCcw className="w-4 h-4 text-red-600 dark:text-red-400" />
+              </div>
+              <div className="flex-1">
+                <p className="text-[11px] font-semibold text-red-700 dark:text-red-400 uppercase tracking-wide">Devoluções no Período</p>
+                <div className="flex flex-wrap gap-4 mt-0.5">
+                  <span className="text-base font-bold text-red-700 dark:text-red-300">
+                    − {formatCurrency(kpis?.faturamentoDevolucao)}
+                  </span>
+                  <span className="text-sm text-red-600 dark:text-red-400 self-end">
+                    − {formatKg(kpis?.volumeDevolucao)}
+                  </span>
+                </div>
+              </div>
+              <p className="text-xs text-red-500 dark:text-red-500 text-right hidden sm:block">
+                Já subtraídas<br />do faturamento líquido
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Camadas de Receita */}
       {kpisTipo && kpisTipo.length > 0 && (
