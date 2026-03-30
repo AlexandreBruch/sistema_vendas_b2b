@@ -93,10 +93,8 @@ export async function getKpisGlobais(f: FiltrosGlobais) {
 
   const [result] = await db
     .select({
-      faturamentoTotal: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
-      volumeTotal: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.qtdPendenteKg} ELSE 0 END), 0)`,
-      faturamentoDevolucao: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 1 THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
-      volumeDevolucao: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 1 THEN ${fatoVendas.qtdPendenteKg} ELSE 0 END), 0)`,
+      faturamentoTotal: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
+      volumeTotal: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
       totalRegistros: sql<number>`COUNT(*)`,
       clientesUnicos: sql<number>`COUNT(DISTINCT ${fatoVendas.codParc})`,
       produtosUnicos: sql<number>`COUNT(DISTINCT ${fatoVendas.codProduto})`,
@@ -104,16 +102,14 @@ export async function getKpisGlobais(f: FiltrosGlobais) {
     .from(fatoVendas)
     .where(where);
 
-  const faturamentoLiquido = Number(result.faturamentoTotal) - Number(result.faturamentoDevolucao);
-  const volumeLiquido = Number(result.volumeTotal) - Number(result.volumeDevolucao);
-  const precoMedio = volumeLiquido > 0 ? faturamentoLiquido / volumeLiquido : 0;
+  const faturamentoTotal = Number(result.faturamentoTotal);
+  const volumeTotal = Number(result.volumeTotal);
+  const precoMedio = volumeTotal > 0 ? faturamentoTotal / volumeTotal : 0;
 
   return {
-    faturamentoTotal: faturamentoLiquido,
-    volumeTotal: volumeLiquido,
+    faturamentoTotal,
+    volumeTotal,
     precoMedio,
-    faturamentoDevolucao: Number(result.faturamentoDevolucao),
-    volumeDevolucao: Number(result.volumeDevolucao),
     clientesAtivos: Number(result.clientesUnicos),
     produtosVendidos: Number(result.produtosUnicos),
     totalRegistros: Number(result.totalRegistros),
@@ -128,10 +124,9 @@ export async function getEvolucaoMensal(f: FiltrosGlobais) {
   return db
     .select({
       mes: sql<string>`DATE_FORMAT(${fatoVendas.dtPrevEntregaEmbarque}, '%Y-%m')`,
-      faturamento: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END), 0)`,
-      volume: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.qtdPendenteKg} ELSE -${fatoVendas.qtdPendenteKg} END), 0)`,
-      devolucoes: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 1 THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
-      vendaFirme: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.tipoReceita} = 'VENDA_FIRME' AND ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
+      faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
+      volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
+      vendaFirme: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.tipoReceita} = 'VENDA_FIRME' THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
       forecast: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.tipoReceita} = 'FORECAST' THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
       novoProjeto: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.tipoReceita} = 'NOVO_PROJETO' THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
     })
@@ -168,16 +163,15 @@ export async function getPerformanceVendedores(f: FiltrosGlobais) {
   return db
     .select({
       nomeVendedor: fatoVendas.nomeVendedor,
-      faturamento: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END), 0)`,
-      volume: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.qtdPendenteKg} ELSE -${fatoVendas.qtdPendenteKg} END), 0)`,
+      faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
+      volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
       clientes: sql<number>`COUNT(DISTINCT ${fatoVendas.codParc})`,
       produtos: sql<number>`COUNT(DISTINCT ${fatoVendas.codProduto})`,
-      devolucoes: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 1 THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
     })
     .from(fatoVendas)
     .where(where)
     .groupBy(fatoVendas.nomeVendedor)
-    .orderBy(sql`SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END) DESC`);
+    .orderBy(sql`SUM(${fatoVendas.valorPendente}) DESC`);
 }
 
 export async function getEvolucaoVendedor(vendedor: string, f: FiltrosGlobais) {
@@ -191,8 +185,8 @@ export async function getEvolucaoVendedor(vendedor: string, f: FiltrosGlobais) {
   return db
     .select({
       mes: sql<string>`DATE_FORMAT(${fatoVendas.dtPrevEntregaEmbarque}, '%Y-%m')`,
-      faturamento: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END), 0)`,
-      volume: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.qtdPendenteKg} ELSE -${fatoVendas.qtdPendenteKg} END), 0)`,
+      faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
+      volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
       clientes: sql<number>`COUNT(DISTINCT ${fatoVendas.codParc})`,
     })
     .from(fatoVendas)
@@ -210,7 +204,7 @@ export async function getClientesVendedor(vendedor: string) {
       codParc: fatoVendas.codParc,
       razaoSocial: dimCliente.razaoSocial,
       perfilParceiro: fatoVendas.perfilParceiro,
-      faturamento: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END), 0)`,
+      faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
       volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
       ultimaCompra: sql<string>`MAX(${fatoVendas.dtPrevEntregaEmbarque})`,
     })
@@ -218,7 +212,7 @@ export async function getClientesVendedor(vendedor: string) {
     .leftJoin(dimCliente, eq(fatoVendas.codParc, dimCliente.codParc))
     .where(eq(fatoVendas.nomeVendedor, vendedor))
     .groupBy(fatoVendas.codParc, dimCliente.razaoSocial, fatoVendas.perfilParceiro)
-    .orderBy(sql`SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END) DESC`);
+    .orderBy(sql`SUM(${fatoVendas.valorPendente}) DESC`);
 }
 
 // ─── Clientes ─────────────────────────────────────────────────────────────────
@@ -234,8 +228,8 @@ export async function getListaClientes(f: FiltrosGlobais) {
       perfilParceiro: fatoVendas.perfilParceiro,
       nomeVendedor: fatoVendas.nomeVendedor,
       uf: fatoVendas.uf,
-      faturamento: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END), 0)`,
-      volume: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.qtdPendenteKg} ELSE 0 END), 0)`,
+      faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
+      volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
       produtos: sql<number>`COUNT(DISTINCT ${fatoVendas.codProduto})`,
       pedidos: sql<number>`COUNT(DISTINCT ${fatoVendas.nroUnico})`,
       ultimaCompra: sql<string>`MAX(${fatoVendas.dtPrevEntregaEmbarque})`,
@@ -245,7 +239,7 @@ export async function getListaClientes(f: FiltrosGlobais) {
     .leftJoin(dimCliente, eq(fatoVendas.codParc, dimCliente.codParc))
     .where(where)
     .groupBy(fatoVendas.codParc, dimCliente.razaoSocial, fatoVendas.perfilParceiro, fatoVendas.nomeVendedor, fatoVendas.uf)
-    .orderBy(sql`SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END) DESC`);
+    .orderBy(sql`SUM(${fatoVendas.valorPendente}) DESC`);
 }
 
 export async function getHistoricoCliente(codParc: number) {
@@ -255,8 +249,8 @@ export async function getHistoricoCliente(codParc: number) {
   return db
     .select({
       mes: sql<string>`DATE_FORMAT(${fatoVendas.dtPrevEntregaEmbarque}, '%Y-%m')`,
-      faturamento: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END), 0)`,
-      volume: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.qtdPendenteKg} ELSE 0 END), 0)`,
+      faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
+      volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
       produtos: sql<number>`COUNT(DISTINCT ${fatoVendas.codProduto})`,
       tipoReceita: fatoVendas.tipoReceita,
     })
@@ -298,8 +292,8 @@ export async function getPerformanceProdutos(f: FiltrosGlobais) {
       codProduto: fatoVendas.codProduto,
       nomeProduto: dimProduto.nomeProduto,
       grupoProduto: fatoVendas.grupoProduto,
-      faturamento: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END), 0)`,
-      volume: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.qtdPendenteKg} ELSE 0 END), 0)`,
+      faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
+      volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
       clientes: sql<number>`COUNT(DISTINCT ${fatoVendas.codParc})`,
       pedidos: sql<number>`COUNT(DISTINCT ${fatoVendas.nroUnico})`,
     })
@@ -307,7 +301,7 @@ export async function getPerformanceProdutos(f: FiltrosGlobais) {
     .leftJoin(dimProduto, eq(fatoVendas.codProduto, dimProduto.codProduto))
     .where(where)
     .groupBy(fatoVendas.codProduto, dimProduto.nomeProduto, fatoVendas.grupoProduto)
-    .orderBy(sql`SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END) DESC`);
+    .orderBy(sql`SUM(${fatoVendas.valorPendente}) DESC`);
 }
 
 export async function getEvolucaoProduto(codProduto: number, f: FiltrosGlobais) {
@@ -336,15 +330,15 @@ export async function getPerformanceSegmentos(f: FiltrosGlobais) {
   return db
     .select({
       segmento: fatoVendas.perfilParceiro,
-      faturamento: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END), 0)`,
-      volume: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.qtdPendenteKg} ELSE 0 END), 0)`,
+      faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
+      volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
       clientes: sql<number>`COUNT(DISTINCT ${fatoVendas.codParc})`,
       produtos: sql<number>`COUNT(DISTINCT ${fatoVendas.codProduto})`,
     })
     .from(fatoVendas)
     .where(where)
     .groupBy(fatoVendas.perfilParceiro)
-    .orderBy(sql`SUM(CASE WHEN ${fatoVendas.flagDevolucao} = 0 THEN ${fatoVendas.valorPendente} ELSE -${fatoVendas.valorPendente} END) DESC`);
+    .orderBy(sql`SUM(${fatoVendas.valorPendente}) DESC`);
 }
 
 export async function getEvolucaoSegmento(segmento: string) {

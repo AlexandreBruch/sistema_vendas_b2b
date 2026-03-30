@@ -115,3 +115,9 @@
 - [x] Substituir dtMov por dtPrevEntregaEmbarque em todas as queries do db.ts
 - [x] Atualizar índice do banco para nova coluna de data
 - [x] Verificar testes e ajustar referências de data
+
+## Correção de Cálculos de Volume e Faturamento
+- [x] Verificar valores reais na base Excel para validar totais esperados
+- [x] Corrigir todas as queries no db.ts: faturamento = SUM(valor_pendente), volume = SUM(qtd_pendente_kg) sem lógica de subtração de devoluções
+- [x] Corrigir KPIs globais, evolução mensal, performance por vendedor/cliente/produto/segmento e pipeline
+- [x] Validar totais do dashboard contra a base Excel

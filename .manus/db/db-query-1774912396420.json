@@ -1,0 +1,17 @@
+{
+  "query": "SELECT \n  ROUND(SUM(valor_pendente), 2) as faturamento_total,\n  ROUND(SUM(qtd_pendente_kg), 3) as volume_total_kg,\n  COUNT(*) as total_registros,\n  COUNT(DISTINCT cod_parc) as clientes_unicos,\n  COUNT(DISTINCT cod_produto) as produtos_unicos\nFROM fato_vendas;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway05.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 34FW1Z1v4ziKgaC.root --database gKxsHpTv9xrwK6mgKtgnQs --execute SELECT \n  ROUND(SUM(valor_pendente), 2) as faturamento_total,\n  ROUND(SUM(qtd_pendente_kg), 3) as volume_total_kg,\n  COUNT(*) as total_registros,\n  COUNT(DISTINCT cod_parc) as clientes_unicos,\n  COUNT(DISTINCT cod_produto) as produtos_unicos\nFROM fato_vendas;",
+  "rows": [
+    {
+      "faturamento_total": "10310000.00",
+      "volume_total_kg": "103100.000",
+      "total_registros": "1031",
+      "clientes_unicos": "111",
+      "produtos_unicos": "79"
+    }
+  ],
+  "messages": [],
+  "stdout": "faturamento_total\tvolume_total_kg\ttotal_registros\tclientes_unicos\tprodutos_unicos\n10310000.00\t103100.000\t1031\t111\t79\n",
+  "stderr": "",
+  "execution_time_ms": 71
+}

@@ -56,7 +56,7 @@ export default function Dashboard() {
     vendaFirme: Number(e.vendaFirme),
     forecast: Number(e.forecast),
     novoProjeto: Number(e.novoProjeto),
-    devolucoes: Number(e.devolucoes),
+
   }));
 
   const pieData = (kpisTipo ?? [])
@@ -95,13 +95,13 @@ export default function Dashboard() {
         <KpiCard
           title="Faturamento Total"
           value={loadingKpis ? "..." : formatCurrency(kpis?.faturamentoTotal)}
-          subtitle={kpis?.faturamentoDevolucao ? `Dev: ${formatCurrency(kpis.faturamentoDevolucao)}` : undefined}
+          subtitle={undefined}
           icon={DollarSign}
         />
         <KpiCard
           title="Volume Total"
           value={loadingKpis ? "..." : formatKg(kpis?.volumeTotal)}
-          subtitle={kpis?.volumeDevolucao ? `Dev: ${formatKg(kpis.volumeDevolucao)}` : undefined}
+          subtitle={undefined}
           icon={Scale}
         />
         <KpiCard

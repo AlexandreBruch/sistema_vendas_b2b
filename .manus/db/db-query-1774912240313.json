@@ -1,0 +1,9 @@
+{
+  "query": "DELETE FROM fato_vendas WHERE upload_id = 1;\nDELETE FROM uploads WHERE id = 1;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway05.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 34FW1Z1v4ziKgaC.root --database gKxsHpTv9xrwK6mgKtgnQs --execute DELETE FROM fato_vendas WHERE upload_id = 1;\nDELETE FROM uploads WHERE id = 1;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 121
+}

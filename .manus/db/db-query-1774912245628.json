@@ -1,0 +1,15 @@
+{
+  "query": "SELECT \n  SUM(valor_pendente) as total_faturamento,\n  SUM(qtd_pendente_kg) as total_volume_kg,\n  COUNT(*) as total_registros\nFROM fato_vendas;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway05.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 34FW1Z1v4ziKgaC.root --database gKxsHpTv9xrwK6mgKtgnQs --execute SELECT \n  SUM(valor_pendente) as total_faturamento,\n  SUM(qtd_pendente_kg) as total_volume_kg,\n  COUNT(*) as total_registros\nFROM fato_vendas;",
+  "rows": [
+    {
+      "total_faturamento": "10310000.00",
+      "total_volume_kg": "103100.000",
+      "total_registros": "1031"
+    }
+  ],
+  "messages": [],
+  "stdout": "total_faturamento\ttotal_volume_kg\ttotal_registros\n10310000.00\t103100.000\t1031\n",
+  "stderr": "",
+  "execution_time_ms": 55
+}

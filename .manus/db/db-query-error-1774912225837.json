@@ -1,0 +1,8 @@
+{
+  "query": "SELECT id, nome_arquivo, total_registros, registros_importados, status, created_at FROM uploads ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway05.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 34FW1Z1v4ziKgaC.root --database gKxsHpTv9xrwK6mgKtgnQs --execute SELECT id, nome_arquivo, total_registros, registros_importados, status, created_at FROM uploads ORDER BY id;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'created_at' in 'field list'"
+  ]
+}
