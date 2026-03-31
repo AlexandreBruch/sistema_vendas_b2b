@@ -69,16 +69,28 @@ function KpiCard({ label, sub, value, icon: Icon, iconClass, loading, onClick }:
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
+  // Ordenar: Venda Firme, Forecast, Novo Projeto (inverso do stackId para exibição natural)
+  const order = ["Venda Firme", "Forecast", "Novo Projeto"];
+  const sorted = [...payload].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+  const total = sorted.reduce((acc: number, p: any) => acc + (p.value ?? 0), 0);
   return (
-    <div className="bg-card border border-border rounded-xl px-4 py-3 shadow-2xl text-sm">
-      <p className="text-muted-foreground mb-2 font-medium">{label}</p>
-      {payload.map((p: any) => (
-        <div key={p.name} className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full" style={{ background: p.color }} />
-          <span className="text-muted-foreground">{p.name}:</span>
-          <span className="font-semibold text-foreground">{formatCurrency(p.value)}</span>
-        </div>
-      ))}
+    <div className="bg-card border border-border rounded-xl px-4 py-3 shadow-2xl text-sm min-w-[220px]">
+      <p className="text-foreground font-semibold mb-3 text-xs uppercase tracking-wide">{label}</p>
+      <div className="space-y-2">
+        {sorted.map((p: any) => (
+          <div key={p.name} className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <div className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: p.color }} />
+              <span className="text-muted-foreground text-xs">{p.name}</span>
+            </div>
+            <span className="font-semibold text-foreground text-xs tabular-nums">{formatCurrency(p.value)}</span>
+          </div>
+        ))}
+      </div>
+      <div className="border-t border-border mt-3 pt-2 flex items-center justify-between">
+        <span className="text-muted-foreground text-xs font-medium">Total</span>
+        <span className="font-bold text-foreground text-sm tabular-nums">{formatCurrency(total)}</span>
+      </div>
     </div>
   );
 };

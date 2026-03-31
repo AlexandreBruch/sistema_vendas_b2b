@@ -179,3 +179,6 @@
 
 ## Gráfico Empilhado por Mês
 - [x] Converter gráfico de colunas agrupadas para barras empilhadas (stacked): uma coluna por mês com verde=Venda Firme, amarelo=Forecast, azul=Novo Projeto
+
+## Tooltip Detalhado no Gráfico
+- [x] Atualizar CustomTooltip do gráfico de evolução mensal: exibir Venda Firme, Forecast, Novo Projeto individualmente com cor e total do mês
