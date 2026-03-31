@@ -394,10 +394,13 @@ export async function getPerformanceSegmentos(f: FiltrosGlobais) {
     .orderBy(sql`SUM(${fatoVendas.valorPendente}) DESC`);
 }
 
-export async function getProjetoRepresentatividade(f: FiltrosGlobais) {
+export async function getProjetoRepresentatividade(f: FiltrosGlobais, nomeVendedor?: string) {
   const db = await getDb();
   if (!db) return [];
-  const where = buildWhere(f);
+  const baseConds = buildWhere(f);
+  const whereCond = nomeVendedor
+    ? and(baseConds, eq(fatoVendas.nomeVendedor, nomeVendedor))
+    : baseConds;
   return db
     .select({
       projeto: fatoVendas.projeto,
@@ -406,7 +409,7 @@ export async function getProjetoRepresentatividade(f: FiltrosGlobais) {
       clientes: sql<number>`COUNT(DISTINCT ${fatoVendas.codParc})`,
     })
     .from(fatoVendas)
-    .where(where)
+    .where(whereCond)
     .groupBy(fatoVendas.projeto)
     .orderBy(sql`SUM(${fatoVendas.valorPendente}) DESC`);
 }

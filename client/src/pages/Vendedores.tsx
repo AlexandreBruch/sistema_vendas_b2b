@@ -44,8 +44,11 @@ export default function Vendedores() {
   // Lista de vendedores (sempre carregada) — usa filtros combinados quando projeto selecionado
   const { data: performance, isLoading } = trpc.vendedores.performance.useQuery(filtrosCombinados);
 
-  // Dados de representatividade por projeto (sempre com filtros globais, sem projeto)
-  const { data: projetosData } = trpc.vendedores.projetos.useQuery(filtros);
+  // Dados de representatividade por projeto — filtrado pelo vendedor selecionado quando houver
+  const { data: projetosData } = trpc.vendedores.projetos.useQuery({
+    filtros,
+    nomeVendedor: vendedorSelecionado ?? undefined,
+  });
 
   // Evolução: por vendedor quando selecionado, consolidada quando não
   const { data: evolucaoVendedor } = trpc.vendedores.evolucao.useQuery(

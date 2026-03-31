@@ -231,3 +231,7 @@
 - [x] Adicionar bloco ProjetosBlock na tela Por Vendedor com cores sutis (menos chamativas que no Dashboard)
 - [x] Ao clicar em uma barra do bloco, filtrar toda a tela Por Vendedor pelo projeto selecionado (Novo Projeto ou Recorrente)
 - [x] Indicar visualmente o filtro de projeto ativo com badge e botão para limpar
+
+## Tela Por Vendedor — Bloco de Projeto filtrado por vendedor
+- [x] Atualizar endpoint vendedores.projetos para aceitar nomeVendedor opcional
+- [x] Quando vendedor selecionado, bloco de Representatividade por Projeto exibe dados do vendedor (não consolidado)
