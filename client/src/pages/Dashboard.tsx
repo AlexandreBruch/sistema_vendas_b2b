@@ -399,15 +399,15 @@ export default function Dashboard() {
               <div className="h-64 flex items-center justify-center text-muted-foreground text-sm">Sem dados no período</div>
             ) : (
               <ResponsiveContainer width="100%" height={260}>
-                <BarChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }} onClick={handleBarClick} style={{ cursor: "pointer" }} barCategoryGap="20%" barGap={2}>
+                <BarChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }} onClick={handleBarClick} style={{ cursor: "pointer" }} barCategoryGap="25%">
                   <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" vertical={false} />
                   <XAxis dataKey="mesLabel" tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
                   <Tooltip content={<CustomTooltip />} cursor={{ fill: "oklch(0.22 0.008 265 / 0.5)" }} />
                   <Legend wrapperStyle={{ fontSize: 12, color: "oklch(0.52 0.012 265)" }} />
-                  <Bar dataKey="vendaFirme" name="Venda Firme" fill={COLOR_VENDA_FIRME} radius={[3, 3, 0, 0]} maxBarSize={28} />
-                  <Bar dataKey="forecast" name="Forecast" fill={COLOR_FORECAST} radius={[3, 3, 0, 0]} maxBarSize={28} />
-                  <Bar dataKey="novoProjeto" name="Novo Projeto" fill={COLOR_NOVO_PROJETO} radius={[3, 3, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="novoProjeto" name="Novo Projeto" fill={COLOR_NOVO_PROJETO} stackId="fat" maxBarSize={48} />
+                  <Bar dataKey="forecast" name="Forecast" fill={COLOR_FORECAST} stackId="fat" maxBarSize={48} />
+                  <Bar dataKey="vendaFirme" name="Venda Firme" fill={COLOR_VENDA_FIRME} stackId="fat" radius={[4, 4, 0, 0]} maxBarSize={48} />
                 </BarChart>
               </ResponsiveContainer>
             )}

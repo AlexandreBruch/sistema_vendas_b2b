@@ -176,3 +176,6 @@
 
 ## Atalhos de Período nos Filtros
 - [x] Adicionar botões "Este mês", "Próximos 3 meses" e "Este ano" no FiltrosGlobais com destaque visual quando ativo
+
+## Gráfico Empilhado por Mês
+- [x] Converter gráfico de colunas agrupadas para barras empilhadas (stacked): uma coluna por mês com verde=Venda Firme, amarelo=Forecast, azul=Novo Projeto
