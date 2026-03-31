@@ -225,3 +225,9 @@
 ## Dashboard — Representatividade por Projeto
 - [x] Adicionar endpoint dashboard.projetoRepresentatividade retornando faturamento/volume de Novos Projetos vs Recorrentes
 - [x] Adicionar bloco visual no Dashboard (ao lado ou abaixo do bloco de segmentos) com barras e % de Novos Projetos vs Recorrentes
+
+## Tela Por Vendedor — Bloco de Projeto
+- [x] Adicionar endpoint vendedores.projetoRepresentatividade retornando dados de projeto filtrados por vendedor (ou consolidado)
+- [x] Adicionar bloco ProjetosBlock na tela Por Vendedor com cores sutis (menos chamativas que no Dashboard)
+- [x] Ao clicar em uma barra do bloco, filtrar toda a tela Por Vendedor pelo projeto selecionado (Novo Projeto ou Recorrente)
+- [x] Indicar visualmente o filtro de projeto ativo com badge e botão para limpar

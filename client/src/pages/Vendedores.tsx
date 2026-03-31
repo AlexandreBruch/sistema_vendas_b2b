@@ -16,6 +16,16 @@ const COR_NOVO_PROJETO  = "oklch(0.62 0.18 250)";
 const COR_RECORRENTE    = "oklch(0.65 0.20 145)";
 const COR_NOVO_PROJ_BAR = "oklch(0.62 0.18 250)";
 
+// Cores sutis para o bloco de projeto (menos saturadas)
+const COR_PROJ_NOVO_SUTIL = "oklch(0.55 0.12 250)";   // azul acinzentado
+const COR_PROJ_REC_SUTIL  = "oklch(0.52 0.10 145)";   // verde acinzentado
+const COR_PROJ_OUTRO      = "oklch(0.50 0.06 265)";   // cinza neutro
+
+const PROJ_COR_MAP: Record<string, string> = {
+  "Novo Projeto": COR_PROJ_NOVO_SUTIL,
+  "Recorrente":   COR_PROJ_REC_SUTIL,
+};
+
 const LEGEND = [
   { label: "Venda Firme",  color: COR_VENDA_FIRME  },
   { label: "Forecast",     color: COR_FORECAST     },
@@ -26,26 +36,33 @@ export default function Vendedores() {
   const [, navigate] = useLocation();
   const [filtros, setFiltros] = useState<Filtros>({});
   const [vendedorSelecionado, setVendedorSelecionado] = useState<string | null>(null);
+  const [projetoFiltro, setProjetoFiltro] = useState<string | null>(null);
 
-  // Lista de vendedores (sempre carregada)
-  const { data: performance, isLoading } = trpc.vendedores.performance.useQuery(filtros);
+  // Filtros combinados (globais + projeto selecionado)
+  const filtrosCombinados: Filtros = projetoFiltro ? { ...filtros, projeto: projetoFiltro } : filtros;
+
+  // Lista de vendedores (sempre carregada) — usa filtros combinados quando projeto selecionado
+  const { data: performance, isLoading } = trpc.vendedores.performance.useQuery(filtrosCombinados);
+
+  // Dados de representatividade por projeto (sempre com filtros globais, sem projeto)
+  const { data: projetosData } = trpc.vendedores.projetos.useQuery(filtros);
 
   // Evolução: por vendedor quando selecionado, consolidada quando não
   const { data: evolucaoVendedor } = trpc.vendedores.evolucao.useQuery(
-    { nomeVendedor: vendedorSelecionado!, filtros },
+    { nomeVendedor: vendedorSelecionado!, filtros: filtrosCombinados },
     { enabled: !!vendedorSelecionado }
   );
-  const { data: evolucaoConsolidada } = trpc.vendedores.evolucaoConsolidada.useQuery(filtros, {
+  const { data: evolucaoConsolidada } = trpc.vendedores.evolucaoConsolidada.useQuery(filtrosCombinados, {
     enabled: !vendedorSelecionado,
   });
   const evolucaoRaw = vendedorSelecionado ? evolucaoVendedor : evolucaoConsolidada;
 
   // Clientes: por vendedor quando selecionado, consolidados quando não
   const { data: clientesVendedor } = trpc.vendedores.clientes.useQuery(
-    { nomeVendedor: vendedorSelecionado! },
+    { nomeVendedor: vendedorSelecionado!, filtros: projetoFiltro ? { ...filtros, projeto: projetoFiltro } : filtros },
     { enabled: !!vendedorSelecionado }
   );
-  const { data: clientesConsolidados } = trpc.vendedores.clientesConsolidados.useQuery(filtros, {
+  const { data: clientesConsolidados } = trpc.vendedores.clientesConsolidados.useQuery(filtrosCombinados, {
     enabled: !vendedorSelecionado,
   });
   const clientesRaw = vendedorSelecionado ? clientesVendedor : clientesConsolidados;
@@ -81,7 +98,22 @@ export default function Vendedores() {
         <p className="text-sm text-muted-foreground mt-1">Performance individual, carteira de clientes e evolução</p>
       </div>
 
-      <FiltrosGlobais filtros={filtros} onChange={setFiltros} showTipoReceita={false} />
+      <FiltrosGlobais filtros={filtros} onChange={(f) => { setFiltros(f); setProjetoFiltro(null); }} showTipoReceita={false} />
+
+      {/* Badge de filtro de projeto ativo */}
+      {projetoFiltro && (
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-muted-foreground">Filtrando por projeto:</span>
+          <button
+            onClick={() => setProjetoFiltro(null)}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border border-border bg-muted/60 hover:bg-muted transition-colors"
+            style={{ color: PROJ_COR_MAP[projetoFiltro] ?? COR_PROJ_OUTRO }}
+          >
+            {projetoFiltro}
+            <X className="w-3 h-3" />
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Resultado Vendedores */}
@@ -156,44 +188,53 @@ export default function Vendedores() {
             )}
           </CardContent>
 
-          {/* Bloco Novos Projetos vs Recorrentes */}
-          {totalProjetos > 0 && (
-            <div className="border-t border-border px-4 py-4 space-y-3">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Representatividade — Projeto</p>
-              <div className="space-y-2">
-                <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-sm" style={{ background: COR_NOVO_PROJ_BAR }} />
-                      <span className="text-xs text-foreground">Novo Projeto</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-foreground">{pctNovoProjeto.toFixed(1)}%</span>
-                      <span className="text-xs text-muted-foreground">{formatCurrency(totalNovoProjeto)}</span>
-                    </div>
-                  </div>
-                  <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                    <div className="h-full rounded-full transition-all" style={{ width: `${pctNovoProjeto}%`, background: COR_NOVO_PROJ_BAR }} />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-sm" style={{ background: COR_RECORRENTE }} />
-                      <span className="text-xs text-foreground">Recorrente</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-foreground">{pctRecorrente.toFixed(1)}%</span>
-                      <span className="text-xs text-muted-foreground">{formatCurrency(totalRecorrente)}</span>
-                    </div>
-                  </div>
-                  <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                    <div className="h-full rounded-full transition-all" style={{ width: `${pctRecorrente}%`, background: COR_RECORRENTE }} />
-                  </div>
+          {/* Bloco Representatividade por Projeto — interativo */}
+          {projetosData && projetosData.length > 0 && (() => {
+            const totalProjFat = projetosData.reduce((s, p) => s + Number(p.faturamento), 0);
+            return (
+              <div className="border-t border-border px-4 py-4 space-y-3">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Representatividade — Projeto</p>
+                <p className="text-[10px] text-muted-foreground">Clique em uma barra para filtrar toda a tela</p>
+                <div className="space-y-2">
+                  {projetosData.map((p) => {
+                    const fat   = Number(p.faturamento);
+                    const pct   = totalProjFat > 0 ? (fat / totalProjFat) * 100 : 0;
+                    const label = p.projeto ?? "Sem projeto";
+                    const cor   = PROJ_COR_MAP[label] ?? COR_PROJ_OUTRO;
+                    const ativo = projetoFiltro === label;
+                    return (
+                      <button
+                        key={label}
+                        onClick={() => setProjetoFiltro(ativo ? null : label)}
+                        className={`w-full text-left rounded-md px-2 py-1.5 transition-colors ${
+                          ativo ? "bg-muted/70 ring-1 ring-border" : "hover:bg-muted/40"
+                        }`}
+                      >
+                        <div className="flex justify-between items-center mb-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-sm" style={{ background: cor }} />
+                            <span className={`text-xs ${ativo ? "font-semibold" : ""}`} style={{ color: ativo ? cor : undefined }}>
+                              {label}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-semibold" style={{ color: cor }}>{pct.toFixed(1)}%</span>
+                            <span className="text-[11px] text-muted-foreground">{formatCurrency(fat)}</span>
+                          </div>
+                        </div>
+                        <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{ width: `${pct}%`, background: cor, opacity: ativo ? 1 : 0.65 }}
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
         </Card>
 
         {/* Painel direito — sempre com dados */}

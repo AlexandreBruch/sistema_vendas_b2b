@@ -207,10 +207,12 @@ export async function getEvolucaoVendedor(vendedor: string, f: FiltrosGlobais) {
     .orderBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`);
 }
 
-export async function getClientesVendedor(vendedor: string) {
+export async function getClientesVendedor(vendedor: string, extraFiltros?: FiltrosGlobais) {
   const db = await getDb();
   if (!db) return [];
-
+  const extraConds = extraFiltros ? buildWhere(extraFiltros) : undefined;
+  const baseCond = eq(fatoVendas.nomeVendedor, vendedor);
+  const whereCond = extraConds ? and(baseCond, extraConds) : baseCond;
   return db
     .select({
       codParc: fatoVendas.codParc,
@@ -222,7 +224,7 @@ export async function getClientesVendedor(vendedor: string) {
     })
     .from(fatoVendas)
     .leftJoin(dimCliente, eq(fatoVendas.codParc, dimCliente.codParc))
-    .where(eq(fatoVendas.nomeVendedor, vendedor))
+    .where(whereCond)
     .groupBy(fatoVendas.codParc, dimCliente.razaoSocial, fatoVendas.perfilParceiro)
     .orderBy(sql`SUM(${fatoVendas.valorPendente}) DESC`);
 }

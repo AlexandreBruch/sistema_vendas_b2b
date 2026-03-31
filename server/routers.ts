@@ -95,9 +95,10 @@ export const appRouter = router({
     evolucao: publicProcedure
       .input(z.object({ nomeVendedor: z.string(), filtros: filtrosSchema.optional() }))
       .query(({ input }) => getEvolucaoVendedor(input.nomeVendedor, input.filtros ?? {})),
-    clientes: publicProcedure.input(z.object({ nomeVendedor: z.string() })).query(({ input }) => getClientesVendedor(input.nomeVendedor)),
+    clientes: publicProcedure.input(z.object({ nomeVendedor: z.string(), filtros: filtrosSchema.optional() })).query(({ input }) => getClientesVendedor(input.nomeVendedor, input.filtros)),
     evolucaoConsolidada: publicProcedure.input(filtrosSchema).query(({ input }) => getEvolucaoConsolidada(input)),
     clientesConsolidados: publicProcedure.input(filtrosSchema).query(({ input }) => getClientesConsolidados(input)),
+    projetos: publicProcedure.input(filtrosSchema).query(({ input }) => getProjetoRepresentatividade(input)),
   }),
 
   // ─── Clientes ───────────────────────────────────────────────────────────────
