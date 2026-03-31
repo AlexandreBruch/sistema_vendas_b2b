@@ -279,7 +279,56 @@ function SegmentosBlock({ data }: { data: { segmento: string | null; faturamento
   );
 }
 
-// ─── Dashboard Principal ──────────────────────────────────────────────────────
+  const PROJ_COLORS: Record<string, string> = {
+  "Novo Projeto": "oklch(0.62 0.18 250)",   // azul
+  "Recorrente":   "oklch(0.65 0.20 145)",   // verde
+};
+const PROJ_FALLBACK = "oklch(0.72 0.22 310)";
+
+function ProjetosBlock({ data }: { data: { projeto: string | null; faturamento: number; volume: number; clientes: number }[] }) {
+  const totalFat = data.reduce((s, r) => s + Number(r.faturamento), 0);
+  const sorted = [...data].sort((a, b) => Number(b.faturamento) - Number(a.faturamento));
+  return (
+    <Card className="border border-border bg-card">
+      <CardHeader className="pb-2 pt-5 px-5">
+        <CardTitle className="text-sm font-semibold text-foreground">Representatividade por Projeto</CardTitle>
+      </CardHeader>
+      <CardContent className="px-5 pb-5 space-y-3">
+        {sorted.map((p) => {
+          const fat = Number(p.faturamento);
+          const pct = totalFat > 0 ? (fat / totalFat) * 100 : 0;
+          const label = p.projeto ?? "Sem projeto";
+          const color = PROJ_COLORS[label] ?? PROJ_FALLBACK;
+          return (
+            <div key={label} className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: color }} />
+                  <span className="font-medium text-foreground truncate max-w-[200px]" title={label}>{label}</span>
+                  <span className="text-muted-foreground shrink-0">
+                    · {p.clientes} {Number(p.clientes) === 1 ? "cliente" : "clientes"}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3 shrink-0 ml-4">
+                  <span className="text-muted-foreground tabular-nums">{formatKg(Number(p.volume))}</span>
+                  <span className="font-semibold text-foreground tabular-nums">{formatCurrency(fat)}</span>
+                  <span className="text-[11px] font-bold tabular-nums w-10 text-right" style={{ color }}>
+                    {pct.toFixed(1)}%
+                  </span>
+                </div>
+              </div>
+              <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: color }} />
+              </div>
+            </div>
+          );
+        })}
+      </CardContent>
+    </Card>
+  );
+}
+
+// ─── Dashboard Principal ─────────────────────────────────────────────────────────────────────────────────
 export default function Dashboard() {
   const [, navigate] = useLocation();
   const [filtros, setFiltros] = useState<Filtros>({});
@@ -290,6 +339,7 @@ export default function Dashboard() {
   const { data: kpisTipo } = trpc.dashboard.kpisPorTipo.useQuery(filtros);
   const { data: totalVendas } = trpc.dashboard.totalVendas.useQuery();
   const { data: segmentosData, isLoading: loadingSegmentos } = trpc.dashboard.segmentos.useQuery(filtros);
+  const { data: projetosData } = trpc.dashboard.projetos.useQuery(filtros);
 
   const evolucaoFormatada = (evolucao ?? []).map((e) => ({
     ...e,
@@ -563,18 +613,30 @@ export default function Dashboard() {
         </Card>
       )}
 
-      {/* Representatividade por Segmento — último bloco */}
-      {!loadingSegmentos && segmentosData && segmentosData.length > 0 && (
-        <SegmentosBlock
-          data={segmentosData.map((s) => ({
-            ...s,
-            faturamento: Number(s.faturamento),
-            volume: Number(s.volume),
-            clientes: Number(s.clientes),
-            produtos: Number(s.produtos),
-          }))}
-        />
-      )}
+      {/* Representatividade por Segmento e Projeto — últimos blocos */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {!loadingSegmentos && segmentosData && segmentosData.length > 0 && (
+          <Card className="border border-border bg-card">
+            <CardHeader className="pb-2 pt-5 px-5">
+              <CardTitle className="text-sm font-semibold text-foreground">Representatividade por Segmento</CardTitle>
+            </CardHeader>
+            <CardContent className="px-5 pb-5">
+              <SegmentosBlock
+                data={segmentosData.map((s) => ({
+                  ...s,
+                  faturamento: Number(s.faturamento),
+                  volume: Number(s.volume),
+                  clientes: Number(s.clientes),
+                  produtos: Number(s.produtos),
+                }))}
+              />
+            </CardContent>
+          </Card>
+        )}
+        {projetosData && projetosData.length > 0 && (
+          <ProjetosBlock data={projetosData.map((p) => ({ ...p, faturamento: Number(p.faturamento), volume: Number(p.volume), clientes: Number(p.clientes) }))} />
+        )}
+      </div>
 
       {/* Modal de Drill-Down */}
       <DrillDownModal

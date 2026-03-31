@@ -19,6 +19,7 @@ import {
   getPerformanceProdutos,
   getEvolucaoProduto,
   getPerformanceSegmentos,
+  getProjetoRepresentatividade,
   getEvolucaoSegmento,
   getPipelineComercial,
   getPipelineDetalhado,
@@ -84,6 +85,7 @@ export const appRouter = router({
       .query(({ input }) => getDrillDownTipoReceita(input.tipoReceita, input.filtros ?? {})),
     segmentos: publicProcedure.input(filtrosSchema).query(({ input }) => getPerformanceSegmentos(input)),
     vendedores: publicProcedure.input(filtrosSchema).query(({ input }) => getPerformanceVendedores(input)),
+    projetos: publicProcedure.input(filtrosSchema).query(({ input }) => getProjetoRepresentatividade(input)),
   }),
 
   // ─── Vendedores ─────────────────────────────────────────────────────────────

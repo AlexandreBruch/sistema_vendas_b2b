@@ -221,3 +221,7 @@
 - [x] Exibir evolução e carteira consolidadas quando nenhum vendedor selecionado
 - [x] Ao selecionar vendedor, filtrar evolução e carteira para o vendedor específico
 - [x] Indicar visualmente "Todos os vendedores" vs nome do vendedor selecionado no título
+
+## Dashboard — Representatividade por Projeto
+- [x] Adicionar endpoint dashboard.projetoRepresentatividade retornando faturamento/volume de Novos Projetos vs Recorrentes
+- [x] Adicionar bloco visual no Dashboard (ao lado ou abaixo do bloco de segmentos) com barras e % de Novos Projetos vs Recorrentes
