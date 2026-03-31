@@ -173,3 +173,6 @@
 
 ## Paleta de Cores por Tipo de Receita
 - [x] Verde = Venda Firme, Amarelo = Forecast, Azul = Novo Projeto, Vermelho = Devoluções em todos os gráficos, cards e badges
+
+## Atalhos de Período nos Filtros
+- [x] Adicionar botões "Este mês", "Próximos 3 meses" e "Este ano" no FiltrosGlobais com destaque visual quando ativo

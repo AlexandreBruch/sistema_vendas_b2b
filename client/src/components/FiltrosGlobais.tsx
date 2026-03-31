@@ -23,6 +23,41 @@ interface Props {
 
 const TODOS = "__todos__";
 
+function toISO(d: Date) {
+  return d.toISOString().split("T")[0];
+}
+
+const ATALHOS = [
+  {
+    label: "Este mês",
+    get: () => {
+      const now = new Date();
+      const inicio = new Date(now.getFullYear(), now.getMonth(), 1);
+      const fim = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      return { dataInicio: toISO(inicio), dataFim: toISO(fim) };
+    },
+  },
+  {
+    label: "Próx. 3 meses",
+    get: () => {
+      const now = new Date();
+      const inicio = new Date(now.getFullYear(), now.getMonth(), 1);
+      const fim = new Date(now.getFullYear(), now.getMonth() + 3, 0);
+      return { dataInicio: toISO(inicio), dataFim: toISO(fim) };
+    },
+  },
+  {
+    label: "Este ano",
+    get: () => {
+      const now = new Date();
+      return {
+        dataInicio: `${now.getFullYear()}-01-01`,
+        dataFim: `${now.getFullYear()}-12-31`,
+      };
+    },
+  },
+];
+
 export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = true }: Props) {
   const { data: disponiveis } = trpc.filtros.disponiveis.useQuery();
 
@@ -32,6 +67,21 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
 
   const limpar = () => onChange({});
   const temFiltros = Object.values(filtros).some((v) => v !== undefined && v !== "");
+
+  const aplicarAtalho = (atalho: typeof ATALHOS[number]) => {
+    const { dataInicio, dataFim } = atalho.get();
+    // Se já está ativo, limpa as datas (toggle)
+    if (filtros.dataInicio === dataInicio && filtros.dataFim === dataFim) {
+      onChange({ ...filtros, dataInicio: undefined, dataFim: undefined });
+    } else {
+      onChange({ ...filtros, dataInicio, dataFim });
+    }
+  };
+
+  const isAtalhoAtivo = (atalho: typeof ATALHOS[number]) => {
+    const { dataInicio, dataFim } = atalho.get();
+    return filtros.dataInicio === dataInicio && filtros.dataFim === dataFim;
+  };
 
   return (
     <div className="rounded-xl border border-border bg-card px-4 py-3 space-y-2.5">
@@ -105,16 +155,40 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
         )}
       </div>
 
-      {/* Row 2: Date range */}
-      <div className="flex items-center gap-3">
-        <Calendar className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
+      {/* Row 2: Atalhos de período + campos de data */}
+      <div className="flex items-center gap-2 flex-wrap">
+        {/* Botões de atalho */}
+        <div className="flex items-center gap-1.5">
+          {ATALHOS.map((atalho) => {
+            const ativo = isAtalhoAtivo(atalho);
+            return (
+              <button
+                key={atalho.label}
+                onClick={() => aplicarAtalho(atalho)}
+                className={`h-7 px-2.5 rounded-md text-[11px] font-medium transition-all border ${
+                  ativo
+                    ? "bg-primary/20 border-primary/50 text-primary"
+                    : "bg-background border-border text-muted-foreground hover:text-foreground hover:border-border/80 hover:bg-accent"
+                }`}
+              >
+                {atalho.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Separador */}
+        <div className="w-px h-5 bg-border/60 mx-1 shrink-0" />
+
+        {/* Campos de data manual */}
         <div className="flex items-center gap-2">
+          <Calendar className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
           <span className="text-[11px] text-muted-foreground/60 uppercase tracking-wider whitespace-nowrap">De</span>
           <Input
             type="date"
             value={filtros.dataInicio ?? ""}
             onChange={(e) => update("dataInicio", e.target.value)}
-            className="h-8 text-xs bg-background border-border w-[140px]"
+            className="h-7 text-xs bg-background border-border w-[130px]"
           />
         </div>
         <div className="flex items-center gap-2">
@@ -123,7 +197,7 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
             type="date"
             value={filtros.dataFim ?? ""}
             onChange={(e) => update("dataFim", e.target.value)}
-            className="h-8 text-xs bg-background border-border w-[140px]"
+            className="h-7 text-xs bg-background border-border w-[130px]"
           />
         </div>
       </div>
