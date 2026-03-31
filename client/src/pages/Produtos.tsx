@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearch } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,11 +11,22 @@ import { Package, Search, X } from "lucide-react";
 const COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))"];
 
 export default function Produtos() {
+  const search = useSearch();
   const [filtros, setFiltros] = useState<Filtros>({});
   const [busca, setBusca] = useState("");
   const [produtoSelecionado, setProdutoSelecionado] = useState<{ codProduto: number; nome: string } | null>(null);
 
   const { data: produtos, isLoading } = trpc.produtos.performance.useQuery(filtros);
+
+  // Abrir produto via URL param ?codProduto=...
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const codProduto = params.get("codProduto");
+    if (codProduto && produtos) {
+      const p = produtos.find((p) => String(p.codProduto) === codProduto);
+      if (p) setProdutoSelecionado({ codProduto: p.codProduto!, nome: p.nomeProduto ?? "" });
+    }
+  }, [search, produtos]);
   const { data: evolucao } = trpc.produtos.evolucao.useQuery(
     { codProduto: produtoSelecionado?.codProduto ?? 0, filtros },
     { enabled: !!produtoSelecionado }

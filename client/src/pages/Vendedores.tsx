@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +13,7 @@ import { Users, TrendingUp, ChevronRight } from "lucide-react";
 const COLORS = ["oklch(0.65 0.20 145)", "oklch(0.62 0.18 250)", "oklch(0.75 0.18 55)"];
 
 export default function Vendedores() {
+  const [, navigate] = useLocation();
   const [filtros, setFiltros] = useState<Filtros>({});
   const [vendedorSelecionado, setVendedorSelecionado] = useState<string | null>(null);
 
@@ -151,7 +153,7 @@ export default function Vendedores() {
                       </thead>
                       <tbody className="divide-y divide-border">
                         {(clientes ?? []).slice(0, 10).map((c) => (
-                          <tr key={c.codParc} className="hover:bg-accent/30 transition-colors">
+                          <tr key={c.codParc} className="hover:bg-accent/30 transition-colors cursor-pointer" onClick={() => navigate(`/clientes?codParc=${c.codParc}`)}>
                             <td className="px-4 py-2.5 font-medium text-foreground max-w-[200px] truncate">{c.razaoSocial ?? "-"}</td>
                             <td className="px-4 py-2.5 text-muted-foreground text-xs">{c.perfilParceiro ?? "-"}</td>
                             <td className="px-4 py-2.5 text-right font-medium">{formatCurrency(c.faturamento)}</td>

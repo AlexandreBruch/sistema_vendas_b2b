@@ -32,6 +32,7 @@ import {
   upsertProduto,
   upsertVendedor,
   getTotalVendas,
+  getDrillDownTipoReceita,
 } from "./db";
 import { invokeLLM } from "./_core/llm";
 import { processarExcel } from "./excel-processor";
@@ -69,6 +70,9 @@ export const appRouter = router({
     evolucaoMensal: publicProcedure.input(filtrosSchema).query(({ input }) => getEvolucaoMensal(input)),
     kpisPorTipo: publicProcedure.input(filtrosSchema).query(({ input }) => getKpisPorTipoReceita(input)),
     totalVendas: publicProcedure.query(() => getTotalVendas()),
+    drillDown: publicProcedure
+      .input(z.object({ tipoReceita: z.string(), filtros: filtrosSchema.optional() }))
+      .query(({ input }) => getDrillDownTipoReceita(input.tipoReceita, input.filtros ?? {})),
   }),
 
   // ─── Vendedores ─────────────────────────────────────────────────────────────

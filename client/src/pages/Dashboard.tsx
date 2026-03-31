@@ -1,7 +1,11 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
 import FiltrosGlobais, { Filtros } from "@/components/FiltrosGlobais";
 import { formatCurrency, formatKg, formatNumber, formatMes, tipoReceitaLabel } from "@/lib/utils";
 import {
@@ -10,7 +14,7 @@ import {
 } from "recharts";
 import {
   TrendingUp, Users, Package, DollarSign, Scale,
-  AlertTriangle, RotateCcw, ArrowUpRight, ArrowDownRight,
+  AlertTriangle, RotateCcw, Search, ChevronRight, ExternalLink,
 } from "lucide-react";
 
 const CHART_COLORS = [
@@ -21,6 +25,12 @@ const CHART_COLORS = [
   "oklch(0.65 0.22 25)",
 ];
 
+const TIPO_RECEITA_MAP: Record<string, string> = {
+  VENDA_FIRME: "VENDA_FIRME",
+  FORECAST: "FORECAST",
+  NOVO_PROJETO: "NOVO_PROJETO",
+};
+
 const KPI_CONFIG = [
   { key: "faturamentoTotal", label: "Faturamento Líquido", sub: "Bruto − Devoluções", icon: DollarSign, iconClass: "icon-green", fmt: (v: number) => formatCurrency(v) },
   { key: "volumeTotal",      label: "Volume Líquido",      sub: "Bruto − Devoluções", icon: Scale,       iconClass: "icon-blue",   fmt: (v: number) => formatKg(v) },
@@ -29,20 +39,21 @@ const KPI_CONFIG = [
   { key: "produtosVendidos", label: "Produtos Vendidos",   sub: undefined,            icon: Package,     iconClass: "icon-cyan",   fmt: (v: number) => formatNumber(v) },
 ];
 
-function KpiCard({ label, sub, value, icon: Icon, iconClass, loading }: {
-  label: string; sub?: string; value: string; icon: any; iconClass: string; loading: boolean;
+function KpiCard({ label, sub, value, icon: Icon, iconClass, loading, onClick }: {
+  label: string; sub?: string; value: string; icon: any; iconClass: string; loading: boolean; onClick?: () => void;
 }) {
   return (
-    <Card className="card-hover border border-border bg-card">
+    <Card
+      className={`border border-border bg-card transition-all duration-150 ${onClick ? "card-hover cursor-pointer hover:border-[oklch(0.65_0.20_145_/_0.5)]" : ""}`}
+      onClick={onClick}
+    >
       <CardContent className="p-4">
-        {/* Row 1: label + icon */}
         <div className="flex items-center justify-between gap-2 mb-3">
           <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest leading-tight">{label}</p>
           <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${iconClass}`}>
             <Icon className="w-3.5 h-3.5" />
           </div>
         </div>
-        {/* Row 2: value */}
         <p className="text-base font-bold text-foreground tracking-tight leading-none break-all">{loading ? "—" : value}</p>
         {sub && <p className="text-[10px] text-muted-foreground mt-1.5">{sub}</p>}
       </CardContent>
@@ -66,8 +77,137 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   );
 };
 
+// ─── Modal de Drill-Down ─────────────────────────────────────────────────────
+function DrillDownModal({
+  open, onClose, tipoReceita, filtros,
+}: {
+  open: boolean; onClose: () => void; tipoReceita: string | null; filtros: Filtros;
+}) {
+  const [, navigate] = useLocation();
+  const [busca, setBusca] = useState("");
+
+  const { data, isLoading } = trpc.dashboard.drillDown.useQuery(
+    { tipoReceita: tipoReceita ?? "", filtros },
+    { enabled: open && !!tipoReceita }
+  );
+
+  const filtrado = useMemo(() => {
+    if (!data) return [];
+    if (!busca.trim()) return data;
+    const q = busca.toLowerCase();
+    return data.filter(
+      (r) =>
+        (r.razaoSocial ?? "").toLowerCase().includes(q) ||
+        (r.nomeProduto ?? "").toLowerCase().includes(q) ||
+        (r.nomeVendedor ?? "").toLowerCase().includes(q)
+    );
+  }, [data, busca]);
+
+  const titulo = tipoReceita ? tipoReceitaLabel(tipoReceita) : "";
+
+  // Totais do drill-down
+  const totalFat = filtrado.reduce((s, r) => s + Number(r.faturamento), 0);
+  const totalVol = filtrado.reduce((s, r) => s + Number(r.volume), 0);
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="max-w-5xl max-h-[85vh] flex flex-col bg-card border-border">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-foreground">
+            <Badge variant="secondary" className="text-xs">{titulo}</Badge>
+            <span>Detalhamento por Cliente e Produto</span>
+          </DialogTitle>
+        </DialogHeader>
+
+        {/* Totais rápidos */}
+        <div className="grid grid-cols-3 gap-3 shrink-0">
+          <div className="rounded-lg bg-background border border-border p-3">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Registros</p>
+            <p className="text-lg font-bold text-foreground">{formatNumber(filtrado.length)}</p>
+          </div>
+          <div className="rounded-lg bg-background border border-border p-3">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Faturamento</p>
+            <p className="text-lg font-bold text-foreground">{formatCurrency(totalFat)}</p>
+          </div>
+          <div className="rounded-lg bg-background border border-border p-3">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Volume</p>
+            <p className="text-lg font-bold text-foreground">{formatKg(totalVol)}</p>
+          </div>
+        </div>
+
+        {/* Busca */}
+        <div className="relative shrink-0">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+          <Input
+            placeholder="Buscar por cliente, produto ou vendedor..."
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            className="pl-9 h-8 text-sm bg-background border-border"
+          />
+        </div>
+
+        {/* Tabela */}
+        <div className="overflow-auto flex-1 rounded-lg border border-border">
+          {isLoading ? (
+            <div className="flex items-center justify-center h-40 text-muted-foreground text-sm">Carregando...</div>
+          ) : filtrado.length === 0 ? (
+            <div className="flex items-center justify-center h-40 text-muted-foreground text-sm">Nenhum registro encontrado</div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow className="border-border hover:bg-transparent">
+                  <TableHead className="text-xs text-muted-foreground">Cliente</TableHead>
+                  <TableHead className="text-xs text-muted-foreground">Produto</TableHead>
+                  <TableHead className="text-xs text-muted-foreground">Grupo</TableHead>
+                  <TableHead className="text-xs text-muted-foreground">Vendedor</TableHead>
+                  <TableHead className="text-xs text-muted-foreground text-right">Faturamento</TableHead>
+                  <TableHead className="text-xs text-muted-foreground text-right">Volume (kg)</TableHead>
+                  <TableHead className="text-xs text-muted-foreground text-right">Previsão</TableHead>
+                  <TableHead className="w-8" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtrado.map((row, i) => (
+                  <TableRow
+                    key={i}
+                    className="border-border hover:bg-muted/30 cursor-pointer"
+                    onClick={() => {
+                      onClose();
+                      navigate(`/clientes?codParc=${row.codParc}`);
+                    }}
+                  >
+                    <TableCell className="text-xs font-medium text-foreground max-w-[160px] truncate">
+                      {row.razaoSocial ?? `#${row.codParc}`}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground max-w-[160px] truncate">
+                      {row.nomeProduto ?? `#${row.codProduto}`}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{row.grupoProduto ?? "—"}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{row.nomeVendedor ?? "—"}</TableCell>
+                    <TableCell className="text-xs font-semibold text-foreground text-right">{formatCurrency(row.faturamento)}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground text-right">{formatKg(row.volume)}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground text-right">
+                      {row.dtPrevEntrega ? new Date(row.dtPrevEntrega).toLocaleDateString("pt-BR") : "—"}
+                    </TableCell>
+                    <TableCell>
+                      <ExternalLink className="w-3 h-3 text-muted-foreground/40" />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ─── Dashboard Principal ──────────────────────────────────────────────────────
 export default function Dashboard() {
+  const [, navigate] = useLocation();
   const [filtros, setFiltros] = useState<Filtros>({});
+  const [drillDownTipo, setDrillDownTipo] = useState<string | null>(null);
 
   const { data: kpis, isLoading: loadingKpis } = trpc.dashboard.kpis.useQuery(filtros);
   const { data: evolucao, isLoading: loadingEvolucao } = trpc.dashboard.evolucaoMensal.useQuery(filtros);
@@ -89,10 +229,35 @@ export default function Dashboard() {
     .map((k) => ({
       name: tipoReceitaLabel(k.tipoReceita ?? ""),
       value: Number(k.faturamento),
+      tipo: k.tipoReceita ?? "",
     }));
 
   const hasData = (totalVendas ?? 0) > 0;
   const temDevolucao = (kpis?.faturamentoDevolucao ?? 0) > 0;
+
+  // Clique em barra do gráfico mensal → filtra pelo mês
+  const handleBarClick = (data: any) => {
+    if (!data?.activePayload?.[0]) return;
+    const mes = data.activeLabel; // ex: "Jan/26"
+    // Encontrar o mes original (YYYY-MM) a partir do label
+    const original = evolucaoFormatada.find((e) => e.mesLabel === mes);
+    if (!original?.mes) return;
+    const [ano, m] = original.mes.split("-");
+    const inicio = `${ano}-${m}-01`;
+    const fim = `${ano}-${m}-31`;
+    setFiltros((f) => ({ ...f, dataInicio: inicio, dataFim: fim }));
+  };
+
+  // Clique no gráfico de pizza → abre drill-down do tipo
+  const handlePieClick = (data: any) => {
+    if (data?.tipo) setDrillDownTipo(data.tipo);
+  };
+
+  const borderColors = [
+    "border-l-[oklch(0.65_0.20_145)]",
+    "border-l-[oklch(0.62_0.18_250)]",
+    "border-l-[oklch(0.75_0.18_55)]",
+  ];
 
   return (
     <div className="space-y-6 fade-in">
@@ -124,7 +289,7 @@ export default function Dashboard() {
         </Card>
       )}
 
-      {/* KPI Cards */}
+      {/* KPI Cards — clique em Clientes navega para /clientes, Produtos para /produtos */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
         {KPI_CONFIG.map((cfg) => (
           <KpiCard
@@ -135,13 +300,21 @@ export default function Dashboard() {
             icon={cfg.icon}
             iconClass={cfg.iconClass}
             loading={loadingKpis}
+            onClick={
+              cfg.key === "clientesAtivos" ? () => navigate("/clientes") :
+              cfg.key === "produtosVendidos" ? () => navigate("/produtos") :
+              undefined
+            }
           />
         ))}
       </div>
 
       {/* Devoluções */}
       {temDevolucao && (
-        <Card className="border border-[oklch(0.55_0.22_25_/_0.3)] bg-[oklch(0.55_0.22_25_/_0.06)]">
+        <Card
+          className="border border-[oklch(0.55_0.22_25_/_0.3)] bg-[oklch(0.55_0.22_25_/_0.06)] card-hover cursor-pointer"
+          onClick={() => setDrillDownTipo("DEVOLUCAO")}
+        >
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl icon-red flex items-center justify-center shrink-0">
@@ -158,43 +331,51 @@ export default function Dashboard() {
                   </span>
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground text-right hidden sm:block">
-                Já subtraídas<br />do faturamento líquido
-              </p>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span className="hidden sm:block text-right">Já subtraídas<br />do faturamento líquido</span>
+                <ChevronRight className="w-4 h-4 text-muted-foreground/50" />
+              </div>
             </div>
           </CardContent>
         </Card>
       )}
 
-      {/* Camadas de Receita */}
+      {/* Camadas de Receita — clicáveis */}
       {kpisTipo && kpisTipo.filter((k) => k.tipoReceita !== "DEVOLUCAO").length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {kpisTipo
             .filter((k) => k.tipoReceita !== "DEVOLUCAO")
-            .map((k, i) => {
-              const borderColors = ["border-l-[oklch(0.65_0.20_145)]", "border-l-[oklch(0.62_0.18_250)]", "border-l-[oklch(0.75_0.18_55)]"];
-              return (
-                <Card key={k.tipoReceita} className={`card-hover border border-border border-l-4 ${borderColors[i] ?? ""} bg-card`}>
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between mb-3">
-                      <Badge variant="secondary" className="text-xs font-semibold">{tipoReceitaLabel(k.tipoReceita ?? "")}</Badge>
+            .map((k, i) => (
+              <Card
+                key={k.tipoReceita}
+                className={`card-hover cursor-pointer border border-border border-l-4 ${borderColors[i] ?? ""} bg-card group`}
+                onClick={() => setDrillDownTipo(k.tipoReceita ?? "")}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <Badge variant="secondary" className="text-xs font-semibold">{tipoReceitaLabel(k.tipoReceita ?? "")}</Badge>
+                    <div className="flex items-center gap-1.5">
                       <span className="text-xs text-muted-foreground">{formatNumber(k.clientes)} clientes</span>
+                      <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-muted-foreground transition-colors" />
                     </div>
-                    <p className="stat-number text-foreground">{formatCurrency(k.faturamento)}</p>
-                    <p className="text-xs text-muted-foreground mt-1.5">{formatKg(k.volume)} · {formatNumber(k.registros)} registros</p>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                  </div>
+                  <p className="stat-number text-foreground">{formatCurrency(k.faturamento)}</p>
+                  <p className="text-xs text-muted-foreground mt-1.5">{formatKg(k.volume)} · {formatNumber(k.registros)} registros</p>
+                </CardContent>
+              </Card>
+            ))}
         </div>
       )}
 
       {/* Charts row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Evolução Mensal */}
+        {/* Evolução Mensal — clique em barra filtra pelo mês */}
         <Card className="lg:col-span-2 border border-border bg-card">
           <CardHeader className="pb-2 pt-5 px-5">
-            <CardTitle className="text-sm font-semibold text-foreground">Evolução Mensal de Faturamento</CardTitle>
+            <CardTitle className="text-sm font-semibold text-foreground">
+              Evolução Mensal de Faturamento
+              <span className="text-[10px] text-muted-foreground font-normal ml-2">· clique em um mês para filtrar</span>
+            </CardTitle>
           </CardHeader>
           <CardContent className="px-3 pb-4">
             {loadingEvolucao ? (
@@ -203,7 +384,7 @@ export default function Dashboard() {
               <div className="h-64 flex items-center justify-center text-muted-foreground text-sm">Sem dados no período</div>
             ) : (
               <ResponsiveContainer width="100%" height={260}>
-                <AreaChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+                <AreaChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }} onClick={handleBarClick} style={{ cursor: "pointer" }}>
                   <defs>
                     {["gradVenda", "gradForecast", "gradProjeto"].map((id, i) => (
                       <linearGradient key={id} id={id} x1="0" y1="0" x2="0" y2="1">
@@ -226,10 +407,13 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Distribuição por Tipo */}
+        {/* Distribuição por Tipo — clique abre drill-down */}
         <Card className="border border-border bg-card">
           <CardHeader className="pb-2 pt-5 px-5">
-            <CardTitle className="text-sm font-semibold text-foreground">Distribuição por Tipo</CardTitle>
+            <CardTitle className="text-sm font-semibold text-foreground">
+              Distribuição por Tipo
+              <span className="text-[10px] text-muted-foreground font-normal ml-2">· clique para detalhar</span>
+            </CardTitle>
           </CardHeader>
           <CardContent className="px-4 pb-4">
             {pieData.length === 0 ? (
@@ -238,7 +422,15 @@ export default function Dashboard() {
               <div>
                 <ResponsiveContainer width="100%" height={180}>
                   <PieChart>
-                    <Pie data={pieData} cx="50%" cy="50%" innerRadius={52} outerRadius={80} paddingAngle={4} dataKey="value">
+                    <Pie
+                      data={pieData}
+                      cx="50%" cy="50%"
+                      innerRadius={52} outerRadius={80}
+                      paddingAngle={4}
+                      dataKey="value"
+                      onClick={handlePieClick}
+                      style={{ cursor: "pointer" }}
+                    >
                       {pieData.map((_, i) => (
                         <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
                       ))}
@@ -248,12 +440,19 @@ export default function Dashboard() {
                 </ResponsiveContainer>
                 <div className="space-y-2.5 mt-3">
                   {pieData.map((item, i) => (
-                    <div key={item.name} className="flex items-center justify-between text-xs">
+                    <div
+                      key={item.name}
+                      className="flex items-center justify-between text-xs cursor-pointer hover:opacity-80 transition-opacity"
+                      onClick={() => setDrillDownTipo(item.tipo)}
+                    >
                       <div className="flex items-center gap-2">
                         <div className="w-2 h-2 rounded-full shrink-0" style={{ background: CHART_COLORS[i % CHART_COLORS.length] }} />
                         <span className="text-muted-foreground">{item.name}</span>
                       </div>
-                      <span className="font-semibold text-foreground">{formatCurrency(item.value)}</span>
+                      <div className="flex items-center gap-1">
+                        <span className="font-semibold text-foreground">{formatCurrency(item.value)}</span>
+                        <ChevronRight className="w-3 h-3 text-muted-foreground/40" />
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -263,15 +462,18 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {/* Volume mensal */}
+      {/* Volume mensal — clique filtra pelo mês */}
       {evolucaoFormatada.length > 0 && (
         <Card className="border border-border bg-card">
           <CardHeader className="pb-2 pt-5 px-5">
-            <CardTitle className="text-sm font-semibold text-foreground">Evolução de Volume (kg)</CardTitle>
+            <CardTitle className="text-sm font-semibold text-foreground">
+              Evolução de Volume (kg)
+              <span className="text-[10px] text-muted-foreground font-normal ml-2">· clique em uma barra para filtrar pelo mês</span>
+            </CardTitle>
           </CardHeader>
           <CardContent className="px-3 pb-4">
             <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+              <BarChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }} onClick={handleBarClick} style={{ cursor: "pointer" }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
                 <XAxis dataKey="mesLabel" tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}t`} />
@@ -282,6 +484,14 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       )}
+
+      {/* Modal de Drill-Down */}
+      <DrillDownModal
+        open={!!drillDownTipo}
+        onClose={() => setDrillDownTipo(null)}
+        tipoReceita={drillDownTipo}
+        filtros={filtros}
+      />
     </div>
   );
 }

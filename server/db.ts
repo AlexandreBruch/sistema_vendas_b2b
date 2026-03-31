@@ -533,3 +533,39 @@ export async function getTotalVendas() {
   const [r] = await db.select({ count: sql<number>`COUNT(*)` }).from(fatoVendas);
   return Number(r.count);
 }
+
+// ─── Drill-down por Tipo de Receita ──────────────────────────────────────────
+export async function getDrillDownTipoReceita(tipoReceita: string, f: FiltrosGlobais) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const baseConds = buildWhere({ ...f, tipoReceita });
+
+  // Agrupado por cliente + produto
+  return db
+    .select({
+      codParc: fatoVendas.codParc,
+      razaoSocial: dimCliente.razaoSocial,
+      codProduto: fatoVendas.codProduto,
+      nomeProduto: dimProduto.nomeProduto,
+      grupoProduto: fatoVendas.grupoProduto,
+      nomeVendedor: fatoVendas.nomeVendedor,
+      faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
+      volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
+      registros: sql<number>`COUNT(*)`,
+      dtPrevEntrega: sql<string>`MAX(${fatoVendas.dtPrevEntregaEmbarque})`,
+    })
+    .from(fatoVendas)
+    .leftJoin(dimCliente, eq(fatoVendas.codParc, dimCliente.codParc))
+    .leftJoin(dimProduto, eq(fatoVendas.codProduto, dimProduto.codProduto))
+    .where(baseConds)
+    .groupBy(
+      fatoVendas.codParc,
+      dimCliente.razaoSocial,
+      fatoVendas.codProduto,
+      dimProduto.nomeProduto,
+      fatoVendas.grupoProduto,
+      fatoVendas.nomeVendedor
+    )
+    .orderBy(sql`SUM(${fatoVendas.valorPendente}) DESC`);
+}

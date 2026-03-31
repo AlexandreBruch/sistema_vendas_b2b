@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearch } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -13,10 +14,18 @@ import { Tag, TrendingUp, TrendingDown } from "lucide-react";
 const COLORS = ["oklch(0.65 0.20 145)", "oklch(0.62 0.18 250)", "oklch(0.75 0.18 55)", "oklch(0.65 0.22 310)", "oklch(0.65 0.22 25)"];
 
 export default function Segmentos() {
+  const search = useSearch();
   const [filtros, setFiltros] = useState<Filtros>({});
   const [segmentoSelecionado, setSegmentoSelecionado] = useState<string | null>(null);
 
   const { data: segmentos, isLoading } = trpc.segmentos.performance.useQuery(filtros);
+
+  // Abrir segmento via URL param ?segmento=...
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const seg = params.get("segmento");
+    if (seg) setSegmentoSelecionado(decodeURIComponent(seg));
+  }, [search]);
   const { data: evolucao } = trpc.segmentos.evolucao.useQuery(
     { segmento: segmentoSelecionado! },
     { enabled: !!segmentoSelecionado }

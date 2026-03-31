@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearch } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,11 +12,22 @@ import { Search, ShoppingBag, X } from "lucide-react";
 const COLORS = ["oklch(0.65 0.20 145)", "oklch(0.62 0.18 250)", "oklch(0.75 0.18 55)"];
 
 export default function Clientes() {
+  const search = useSearch();
   const [filtros, setFiltros] = useState<Filtros>({});
   const [busca, setBusca] = useState("");
   const [clienteSelecionado, setClienteSelecionado] = useState<{ codParc: number; nome: string } | null>(null);
 
   const { data: clientes, isLoading } = trpc.clientes.lista.useQuery(filtros);
+
+  // Abrir cliente via URL param ?codParc=...
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const codParc = params.get("codParc");
+    if (codParc && clientes) {
+      const c = clientes.find((c) => String(c.codParc) === codParc);
+      if (c) setClienteSelecionado({ codParc: c.codParc!, nome: c.razaoSocial ?? "" });
+    }
+  }, [search, clientes]);
   const { data: historico } = trpc.clientes.historico.useQuery(
     { codParc: clienteSelecionado?.codParc ?? 0 },
     { enabled: !!clienteSelecionado }

@@ -138,7 +138,29 @@
 - [x] Aplicar estilo consistente em todas as páginas de análise
 
 ## Correção de Layout - Cards e Filtros
-- [ ] Corrigir KPI cards: fonte responsiva que não corta valores longos (ex: R$ 9.910.000,00)
-- [ ] Padronizar altura dos KPI cards (todos iguais, sem variação por conteúdo)
-- [ ] Corrigir filtros: alinhar campos de data com os selects na mesma linha e altura
-- [ ] Garantir que os labels "ENTREGA DE" e "ENTREGA ATÉ" fiquem alinhados com os outros filtros
+- [x] Corrigir KPI cards: fonte responsiva que não corta valores longos (ex: R$ 9.910.000,00)
+- [x] Padronizar altura dos KPI cards (todos iguais, sem variação por conteúdo)
+- [x] Corrigir filtros: alinhar campos de data com os selects na mesma linha e altura
+- [x] Garantir que os labels "ENTREGA DE" e "ENTREGA ATÉ" fiquem alinhados com os outros filtros
+
+## Drill-down nos Cards de Receita
+- [ ] Criar endpoint backend: drill-down por tipo de receita com clientes, produtos, faturamento e volume KG
+- [ ] Implementar modal de drill-down clicável nos cards Venda Firme, Forecast e Novo Projeto
+- [ ] Tabela com colunas: Cliente, Produto, Faturamento (R$), Volume (KG), Previsão de Entrega
+- [ ] Suporte a filtros globais no drill-down (herdar filtros ativos)
+- [ ] Ordenação por faturamento decrescente como padrão
+
+## Interatividade e Navegação por Clique
+- [x] Endpoint getDrillDownTipoReceita: detalhe por cliente+produto para cada tipo de receita
+- [x] Modal de drill-down nos cards Venda Firme, Forecast e Novo Projeto com tabela cliente/produto/faturamento/volume
+- [x] Clique em barra do gráfico de evolução mensal → filtra dashboard pelo mês clicado
+- [x] Clique em vendedor na tabela/gráfico → navega para página Por Vendedor com filtro aplicado
+- [x] Clique em cliente na tabela → navega para página Por Cliente com filtro aplicado
+- [x] Clique em produto na tabela → navega para página Por Produto com filtro aplicado
+- [x] Clique em segmento → navega para página Por Segmento com filtro aplicado
+- [x] Propagação de filtros via URL params entre páginas
+
+## Gaps de Navegação por Clique
+- [x] Dashboard: clique em vendedor no gráfico comparativo navega para /vendedores com ?vendedor=...
+- [x] Produtos e Segmentos: leitura de URL params para aplicar filtro inicial ao entrar na página
+- [x] Segmentos: clique em linha da tabela navega para /segmentos com ?segmento=...
