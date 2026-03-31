@@ -214,3 +214,10 @@
 - [x] Remover número de colocação (#1, #2...) de cada vendedor
 - [x] Barra de progresso segmentada em 3 cores: Venda Firme (verde), Forecast (amarelo), Novo Projeto (azul)
 - [x] Adicionar bloco de representatividade Novos Projetos vs Recorrentes (coluna Projeto)
+
+## Tela Por Vendedor — Dados sempre visíveis
+- [x] Criar endpoint evolucaoConsolidada (todos os vendedores, agrupado por mês) no backend
+- [x] Criar endpoint clientesConsolidados (top clientes de todos os vendedores) no backend
+- [x] Exibir evolução e carteira consolidadas quando nenhum vendedor selecionado
+- [x] Ao selecionar vendedor, filtrar evolução e carteira para o vendedor específico
+- [x] Indicar visualmente "Todos os vendedores" vs nome do vendedor selecionado no título

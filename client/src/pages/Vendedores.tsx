@@ -7,13 +7,13 @@ import { formatCurrency, formatKg, formatNumber, formatMes } from "@/lib/utils";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Legend,
 } from "recharts";
-import { Users, TrendingUp, ChevronRight } from "lucide-react";
+import { Users, TrendingUp, ChevronRight, X } from "lucide-react";
 
-// Paleta do sistema: verde (Venda Firme), amarelo (Forecast), azul (Novo Projeto)
-const COR_VENDA_FIRME  = "oklch(0.65 0.20 145)";
-const COR_FORECAST     = "oklch(0.82 0.18 85)";
-const COR_NOVO_PROJETO = "oklch(0.62 0.18 250)";
-const COR_RECORRENTE   = "oklch(0.65 0.20 145)";
+// Paleta do sistema
+const COR_VENDA_FIRME   = "oklch(0.65 0.20 145)";
+const COR_FORECAST      = "oklch(0.82 0.18 85)";
+const COR_NOVO_PROJETO  = "oklch(0.62 0.18 250)";
+const COR_RECORRENTE    = "oklch(0.65 0.20 145)";
 const COR_NOVO_PROJ_BAR = "oklch(0.62 0.18 250)";
 
 const LEGEND = [
@@ -27,31 +27,52 @@ export default function Vendedores() {
   const [filtros, setFiltros] = useState<Filtros>({});
   const [vendedorSelecionado, setVendedorSelecionado] = useState<string | null>(null);
 
+  // Lista de vendedores (sempre carregada)
   const { data: performance, isLoading } = trpc.vendedores.performance.useQuery(filtros);
-  const { data: evolucao } = trpc.vendedores.evolucao.useQuery(
+
+  // Evolução: por vendedor quando selecionado, consolidada quando não
+  const { data: evolucaoVendedor } = trpc.vendedores.evolucao.useQuery(
     { nomeVendedor: vendedorSelecionado!, filtros },
     { enabled: !!vendedorSelecionado }
   );
-  const { data: clientes } = trpc.vendedores.clientes.useQuery(
+  const { data: evolucaoConsolidada } = trpc.vendedores.evolucaoConsolidada.useQuery(filtros, {
+    enabled: !vendedorSelecionado,
+  });
+  const evolucaoRaw = vendedorSelecionado ? evolucaoVendedor : evolucaoConsolidada;
+
+  // Clientes: por vendedor quando selecionado, consolidados quando não
+  const { data: clientesVendedor } = trpc.vendedores.clientes.useQuery(
     { nomeVendedor: vendedorSelecionado! },
     { enabled: !!vendedorSelecionado }
   );
+  const { data: clientesConsolidados } = trpc.vendedores.clientesConsolidados.useQuery(filtros, {
+    enabled: !vendedorSelecionado,
+  });
+  const clientesRaw = vendedorSelecionado ? clientesVendedor : clientesConsolidados;
 
   const totalFaturamento = (performance ?? []).reduce((s, v) => s + Number(v.faturamento), 0);
 
-  // Totais Novo Projeto vs Recorrente (coluna Projeto)
+  // Totais Novo Projeto vs Recorrente
   const totalNovoProjeto = (performance ?? []).reduce((s, v) => s + Number(v.fatNovoProjeto ?? 0), 0);
   const totalRecorrente  = (performance ?? []).reduce((s, v) => s + Number(v.fatRecorrente  ?? 0), 0);
   const totalProjetos    = totalNovoProjeto + totalRecorrente;
   const pctNovoProjeto   = totalProjetos > 0 ? (totalNovoProjeto / totalProjetos) * 100 : 0;
   const pctRecorrente    = totalProjetos > 0 ? (totalRecorrente  / totalProjetos) * 100 : 0;
 
-  const evolucaoFormatada = (evolucao ?? []).map((e) => ({
+  const evolucaoFormatada = (evolucaoRaw ?? []).map((e) => ({
     ...e,
     mesLabel: formatMes(e.mes ?? ""),
     faturamento: Number(e.faturamento),
     volume: Number(e.volume),
   }));
+
+  const tituloEvolucao = vendedorSelecionado
+    ? `Evolução — ${vendedorSelecionado.replace(/^\d+ - /, "")}`
+    : "Evolução Consolidada — Todos os Vendedores";
+
+  const tituloCarteira = vendedorSelecionado
+    ? `Carteira de Clientes — ${vendedorSelecionado.replace(/^\d+ - /, "")}`
+    : "Top Clientes — Todos os Vendedores";
 
   return (
     <div className="space-y-6 fade-in">
@@ -88,27 +109,31 @@ export default function Vendedores() {
             ) : (
               <div className="divide-y divide-border">
                 {(performance ?? []).map((v) => {
-                  const fat       = Number(v.faturamento);
-                  const vf        = Number(v.vendaFirme  ?? 0);
-                  const fc        = Number(v.forecast    ?? 0);
-                  const np        = Number(v.novoProjeto ?? 0);
-                  const total     = vf + fc + np || 1;
-                  const pctVF     = (vf / total) * 100;
-                  const pctFC     = (fc / total) * 100;
-                  const pctNP     = (np / total) * 100;
-                  const pctTotal  = totalFaturamento > 0 ? (fat / totalFaturamento) * 100 : 0;
+                  const fat      = Number(v.faturamento);
+                  const vf       = Number(v.vendaFirme  ?? 0);
+                  const fc       = Number(v.forecast    ?? 0);
+                  const np       = Number(v.novoProjeto ?? 0);
+                  const total    = vf + fc + np || 1;
+                  const pctVF    = (vf / total) * 100;
+                  const pctFC    = (fc / total) * 100;
+                  const pctNP    = (np / total) * 100;
+                  const pctTotal = totalFaturamento > 0 ? (fat / totalFaturamento) * 100 : 0;
                   const isSelected = vendedorSelecionado === v.nomeVendedor;
                   return (
                     <button
                       key={v.nomeVendedor}
                       onClick={() => setVendedorSelecionado(isSelected ? null : v.nomeVendedor)}
-                      className={`w-full text-left px-4 py-3 hover:bg-accent/50 transition-colors ${isSelected ? "bg-accent" : ""}`}
+                      className={`w-full text-left px-4 py-3 hover:bg-accent/50 transition-colors ${isSelected ? "bg-accent border-l-2 border-primary" : ""}`}
                     >
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm font-medium text-foreground truncate">
+                        <span className={`text-sm font-medium truncate ${isSelected ? "text-primary" : "text-foreground"}`}>
                           {v.nomeVendedor?.replace(/^\d+ - /, "") ?? "-"}
                         </span>
-                        <ChevronRight className={`w-4 h-4 text-muted-foreground shrink-0 transition-transform ${isSelected ? "rotate-90" : ""}`} />
+                        {isSelected ? (
+                          <X className="w-4 h-4 text-muted-foreground shrink-0" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                        )}
                       </div>
                       <div className="flex items-center gap-3">
                         <span className="text-sm font-semibold text-foreground">{formatCurrency(fat)}</span>
@@ -136,7 +161,6 @@ export default function Vendedores() {
             <div className="border-t border-border px-4 py-4 space-y-3">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Representatividade — Projeto</p>
               <div className="space-y-2">
-                {/* Novo Projeto */}
                 <div>
                   <div className="flex justify-between items-center mb-1">
                     <div className="flex items-center gap-1.5">
@@ -152,7 +176,6 @@ export default function Vendedores() {
                     <div className="h-full rounded-full transition-all" style={{ width: `${pctNovoProjeto}%`, background: COR_NOVO_PROJ_BAR }} />
                   </div>
                 </div>
-                {/* Recorrente */}
                 <div>
                   <div className="flex justify-between items-center mb-1">
                     <div className="flex items-center gap-1.5">
@@ -173,85 +196,92 @@ export default function Vendedores() {
           )}
         </Card>
 
-        {/* Detalhes do vendedor selecionado */}
+        {/* Painel direito — sempre com dados */}
         <div className="lg:col-span-2 space-y-4">
-          {!vendedorSelecionado ? (
-            <Card className="border-dashed h-full flex items-center justify-center">
-              <CardContent className="text-center py-12">
-                <TrendingUp className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
-                <p className="text-muted-foreground text-sm">Selecione um vendedor para ver o detalhamento</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <>
-              {/* Evolução do vendedor */}
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-base font-semibold">
-                    Evolução — {vendedorSelecionado.replace(/^\d+ - /, "")}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {evolucaoFormatada.length === 0 ? (
-                    <div className="h-48 flex items-center justify-center text-muted-foreground text-sm">Sem dados</div>
-                  ) : (
-                    <ResponsiveContainer width="100%" height={200}>
-                      <LineChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
-                        <XAxis dataKey="mesLabel" tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} />
-                        <YAxis tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
-                        <Tooltip formatter={(v: any) => formatCurrency(v)} contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12 }} />
-                        <Legend />
-                        <Line type="monotone" dataKey="faturamento" name="Faturamento" stroke={COR_VENDA_FIRME} strokeWidth={2} dot={{ r: 3 }} />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Clientes do vendedor */}
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-base font-semibold">Carteira de Clientes</CardTitle>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="border-b bg-muted/30">
-                          <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Cliente</th>
-                          <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Segmento</th>
-                          <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Faturamento</th>
-                          <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Volume</th>
-                          <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Última Compra</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border">
-                        {(clientes ?? []).slice(0, 10).map((c) => (
-                          <tr key={c.codParc} className="hover:bg-accent/30 transition-colors cursor-pointer" onClick={() => navigate(`/clientes?codParc=${c.codParc}`)}>
-                            <td className="px-4 py-2.5 font-medium text-foreground max-w-[200px] truncate">{c.razaoSocial ?? "-"}</td>
-                            <td className="px-4 py-2.5 text-muted-foreground text-xs">{c.perfilParceiro ?? "-"}</td>
-                            <td className="px-4 py-2.5 text-right font-medium">{formatCurrency(c.faturamento)}</td>
-                            <td className="px-4 py-2.5 text-right text-muted-foreground">{formatKg(c.volume)}</td>
-                            <td className="px-4 py-2.5 text-right text-muted-foreground text-xs">
-                              {c.ultimaCompra ? new Date(c.ultimaCompra).toLocaleDateString("pt-BR") : "-"}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    {(clientes ?? []).length === 0 && (
-                      <div className="p-6 text-center text-muted-foreground text-sm">Sem clientes</div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </>
+          {/* Banner de contexto quando nenhum vendedor selecionado */}
+          {!vendedorSelecionado && (
+            <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/40 border border-border text-xs text-muted-foreground">
+              <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+              Exibindo dados consolidados de todos os vendedores. Clique em um vendedor para filtrar.
+            </div>
           )}
+
+          {/* Evolução */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base font-semibold">{tituloEvolucao}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {evolucaoFormatada.length === 0 ? (
+                <div className="h-48 flex items-center justify-center text-muted-foreground text-sm">Sem dados</div>
+              ) : (
+                <ResponsiveContainer width="100%" height={200}>
+                  <LineChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
+                    <XAxis dataKey="mesLabel" tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
+                    <Tooltip formatter={(v: any) => formatCurrency(v)} contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12 }} />
+                    <Legend />
+                    <Line type="monotone" dataKey="faturamento" name="Faturamento" stroke={COR_VENDA_FIRME} strokeWidth={2} dot={{ r: 3 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Carteira de Clientes */}
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base font-semibold">{tituloCarteira}</CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b bg-muted/30">
+                      <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Cliente</th>
+                      <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Segmento</th>
+                      {!vendedorSelecionado && (
+                        <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Vendedor</th>
+                      )}
+                      <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Faturamento</th>
+                      <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Volume</th>
+                      <th className="text-right px-4 py-2.5 text-xs font-medium text-muted-foreground">Última Compra</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {(clientesRaw ?? []).slice(0, 15).map((c) => (
+                      <tr
+                        key={`${c.codParc}-${(c as any).nomeVendedor ?? ""}`}
+                        className="hover:bg-accent/30 transition-colors cursor-pointer"
+                        onClick={() => navigate(`/clientes?codParc=${c.codParc}`)}
+                      >
+                        <td className="px-4 py-2.5 font-medium text-foreground max-w-[180px] truncate">{c.razaoSocial ?? "-"}</td>
+                        <td className="px-4 py-2.5 text-muted-foreground text-xs">{c.perfilParceiro ?? "-"}</td>
+                        {!vendedorSelecionado && (
+                          <td className="px-4 py-2.5 text-muted-foreground text-xs max-w-[130px] truncate">
+                            {((c as any).nomeVendedor ?? "-").replace(/^\d+ - /, "")}
+                          </td>
+                        )}
+                        <td className="px-4 py-2.5 text-right font-medium">{formatCurrency(c.faturamento)}</td>
+                        <td className="px-4 py-2.5 text-right text-muted-foreground">{formatKg(c.volume)}</td>
+                        <td className="px-4 py-2.5 text-right text-muted-foreground text-xs">
+                          {c.ultimaCompra ? new Date(c.ultimaCompra).toLocaleDateString("pt-BR") : "-"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {(clientesRaw ?? []).length === 0 && (
+                  <div className="p-6 text-center text-muted-foreground text-sm">Sem clientes</div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
 
-      {/* Gráfico comparativo */}
+      {/* Gráfico comparativo empilhado */}
       {(performance ?? []).length > 0 && (
         <Card>
           <CardHeader className="pb-2">
@@ -262,9 +292,10 @@ export default function Vendedores() {
               <BarChart
                 data={(performance ?? []).map((v) => ({
                   nome: v.nomeVendedor?.replace(/^\d+ - /, "") ?? "-",
-                  "Venda Firme": Number(v.vendaFirme  ?? 0),
-                  "Forecast":    Number(v.forecast    ?? 0),
+                  "Venda Firme":  Number(v.vendaFirme  ?? 0),
+                  "Forecast":     Number(v.forecast    ?? 0),
                   "Novo Projeto": Number(v.novoProjeto ?? 0),
+                  _selected: vendedorSelecionado === v.nomeVendedor,
                 }))}
                 margin={{ top: 5, right: 10, left: 0, bottom: 20 }}
               >

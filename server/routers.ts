@@ -11,6 +11,8 @@ import {
   getPerformanceVendedores,
   getEvolucaoVendedor,
   getClientesVendedor,
+  getEvolucaoConsolidada,
+  getClientesConsolidados,
   getListaClientes,
   getHistoricoCliente,
   getMixCliente,
@@ -92,6 +94,8 @@ export const appRouter = router({
       .input(z.object({ nomeVendedor: z.string(), filtros: filtrosSchema.optional() }))
       .query(({ input }) => getEvolucaoVendedor(input.nomeVendedor, input.filtros ?? {})),
     clientes: publicProcedure.input(z.object({ nomeVendedor: z.string() })).query(({ input }) => getClientesVendedor(input.nomeVendedor)),
+    evolucaoConsolidada: publicProcedure.input(filtrosSchema).query(({ input }) => getEvolucaoConsolidada(input)),
+    clientesConsolidados: publicProcedure.input(filtrosSchema).query(({ input }) => getClientesConsolidados(input)),
   }),
 
   // ─── Clientes ───────────────────────────────────────────────────────────────

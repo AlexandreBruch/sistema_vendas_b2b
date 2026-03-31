@@ -226,8 +226,47 @@ export async function getClientesVendedor(vendedor: string) {
     .groupBy(fatoVendas.codParc, dimCliente.razaoSocial, fatoVendas.perfilParceiro)
     .orderBy(sql`SUM(${fatoVendas.valorPendente}) DESC`);
 }
+export async function getEvolucaoConsolidada(f: FiltrosGlobais) {
+  const db = await getDb();
+  if (!db) return [];
+  const where = buildWhere(f);
+  return db
+    .select({
+      mes: sql<string>`DATE_FORMAT(${fatoVendas.dtPrevEntregaEmbarque}, '%Y-%m')`,
+      faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
+      volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
+      clientes: sql<number>`COUNT(DISTINCT ${fatoVendas.codParc})`,
+    })
+    .from(fatoVendas)
+    .where(where)
+    .groupBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`)
+    .orderBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`);
+}
 
-// ─── Clientes ─────────────────────────────────────────────────────────────────
+// Top clientes consolidados (todos os vendedores, respeitando filtros globais)
+export async function getClientesConsolidados(f: FiltrosGlobais) {
+  const db = await getDb();
+  if (!db) return [];
+  const where = buildWhere(f);
+  return db
+    .select({
+      codParc: fatoVendas.codParc,
+      razaoSocial: dimCliente.razaoSocial,
+      perfilParceiro: fatoVendas.perfilParceiro,
+      nomeVendedor: fatoVendas.nomeVendedor,
+      faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
+      volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
+      ultimaCompra: sql<string>`MAX(${fatoVendas.dtPrevEntregaEmbarque})`,
+    })
+    .from(fatoVendas)
+    .leftJoin(dimCliente, eq(fatoVendas.codParc, dimCliente.codParc))
+    .where(where)
+    .groupBy(fatoVendas.codParc, dimCliente.razaoSocial, fatoVendas.perfilParceiro, fatoVendas.nomeVendedor)
+    .orderBy(sql`SUM(${fatoVendas.valorPendente}) DESC`)
+    .limit(20);
+}
+
+// ─── Clientes ─────────────────────────────────────────────────────────────────────────────────
 export async function getListaClientes(f: FiltrosGlobais) {
   const db = await getDb();
   if (!db) return [];
