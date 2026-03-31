@@ -205,3 +205,6 @@
 - [x] Suporte a status: A Fazer, Em Andamento, Concluiía, Cancelada
 - [x] Suporte a prioridade: Baixa, Média, Alta, Urgente
 - [x] Adicionar Tarefas ao menu lateral e rota /tarefas
+
+## Ajustes Dashboard
+- [x] Remover gráfico Faturamento por Vendedor do Dashboard
