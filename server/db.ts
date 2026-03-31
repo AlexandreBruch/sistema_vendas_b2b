@@ -167,7 +167,6 @@ export async function getPerformanceVendedores(f: FiltrosGlobais) {
   const db = await getDb();
   if (!db) return [];
   const where = buildWhere(f);
-
   return db
     .select({
       nomeVendedor: fatoVendas.nomeVendedor,
@@ -175,6 +174,11 @@ export async function getPerformanceVendedores(f: FiltrosGlobais) {
       volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
       clientes: sql<number>`COUNT(DISTINCT ${fatoVendas.codParc})`,
       produtos: sql<number>`COUNT(DISTINCT ${fatoVendas.codProduto})`,
+      vendaFirme: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.tipoReceita} = 'VENDA_FIRME' THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
+      forecast: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.tipoReceita} = 'FORECAST' THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
+      novoProjeto: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.tipoReceita} = 'NOVO_PROJETO' THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
+      fatNovoProjeto: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.projeto} = 'Novo Projeto' THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
+      fatRecorrente: sql<number>`COALESCE(SUM(CASE WHEN ${fatoVendas.projeto} = 'Recorrente' THEN ${fatoVendas.valorPendente} ELSE 0 END), 0)`,
     })
     .from(fatoVendas)
     .where(where)

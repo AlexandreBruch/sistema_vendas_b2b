@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import FiltrosGlobais, { Filtros } from "@/components/FiltrosGlobais";
 import { formatCurrency, formatKg, formatNumber, formatMes } from "@/lib/utils";
 import {
@@ -10,7 +9,18 @@ import {
 } from "recharts";
 import { Users, TrendingUp, ChevronRight } from "lucide-react";
 
-const COLORS = ["oklch(0.65 0.20 145)", "oklch(0.62 0.18 250)", "oklch(0.82 0.18 85)"];
+// Paleta do sistema: verde (Venda Firme), amarelo (Forecast), azul (Novo Projeto)
+const COR_VENDA_FIRME  = "oklch(0.65 0.20 145)";
+const COR_FORECAST     = "oklch(0.82 0.18 85)";
+const COR_NOVO_PROJETO = "oklch(0.62 0.18 250)";
+const COR_RECORRENTE   = "oklch(0.65 0.20 145)";
+const COR_NOVO_PROJ_BAR = "oklch(0.62 0.18 250)";
+
+const LEGEND = [
+  { label: "Venda Firme",  color: COR_VENDA_FIRME  },
+  { label: "Forecast",     color: COR_FORECAST     },
+  { label: "Novo Projeto", color: COR_NOVO_PROJETO },
+];
 
 export default function Vendedores() {
   const [, navigate] = useLocation();
@@ -29,6 +39,13 @@ export default function Vendedores() {
 
   const totalFaturamento = (performance ?? []).reduce((s, v) => s + Number(v.faturamento), 0);
 
+  // Totais Novo Projeto vs Recorrente (coluna Projeto)
+  const totalNovoProjeto = (performance ?? []).reduce((s, v) => s + Number(v.fatNovoProjeto ?? 0), 0);
+  const totalRecorrente  = (performance ?? []).reduce((s, v) => s + Number(v.fatRecorrente  ?? 0), 0);
+  const totalProjetos    = totalNovoProjeto + totalRecorrente;
+  const pctNovoProjeto   = totalProjetos > 0 ? (totalNovoProjeto / totalProjetos) * 100 : 0;
+  const pctRecorrente    = totalProjetos > 0 ? (totalRecorrente  / totalProjetos) * 100 : 0;
+
   const evolucaoFormatada = (evolucao ?? []).map((e) => ({
     ...e,
     mesLabel: formatMes(e.mes ?? ""),
@@ -46,13 +63,22 @@ export default function Vendedores() {
       <FiltrosGlobais filtros={filtros} onChange={setFiltros} showTipoReceita={false} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Ranking de Vendedores */}
+        {/* Resultado Vendedores */}
         <Card className="lg:col-span-1">
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-semibold flex items-center gap-2">
               <Users className="w-4 h-4 text-primary" />
-              Ranking de Vendedores
+              Resultado Vendedores
             </CardTitle>
+            {/* Legenda de cores */}
+            <div className="flex items-center gap-3 mt-1">
+              {LEGEND.map((l) => (
+                <div key={l.label} className="flex items-center gap-1">
+                  <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: l.color }} />
+                  <span className="text-[10px] text-muted-foreground">{l.label}</span>
+                </div>
+              ))}
+            </div>
           </CardHeader>
           <CardContent className="p-0">
             {isLoading ? (
@@ -61,8 +87,16 @@ export default function Vendedores() {
               <div className="p-6 text-center text-muted-foreground text-sm">Sem dados disponíveis</div>
             ) : (
               <div className="divide-y divide-border">
-                {(performance ?? []).map((v, i) => {
-                  const pct = totalFaturamento > 0 ? (Number(v.faturamento) / totalFaturamento) * 100 : 0;
+                {(performance ?? []).map((v) => {
+                  const fat       = Number(v.faturamento);
+                  const vf        = Number(v.vendaFirme  ?? 0);
+                  const fc        = Number(v.forecast    ?? 0);
+                  const np        = Number(v.novoProjeto ?? 0);
+                  const total     = vf + fc + np || 1;
+                  const pctVF     = (vf / total) * 100;
+                  const pctFC     = (fc / total) * 100;
+                  const pctNP     = (np / total) * 100;
+                  const pctTotal  = totalFaturamento > 0 ? (fat / totalFaturamento) * 100 : 0;
                   const isSelected = vendedorSelecionado === v.nomeVendedor;
                   return (
                     <button
@@ -71,23 +105,23 @@ export default function Vendedores() {
                       className={`w-full text-left px-4 py-3 hover:bg-accent/50 transition-colors ${isSelected ? "bg-accent" : ""}`}
                     >
                       <div className="flex items-center justify-between mb-1">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="text-xs font-bold text-muted-foreground w-4 shrink-0">#{i + 1}</span>
-                          <span className="text-sm font-medium text-foreground truncate">
-                            {v.nomeVendedor?.replace(/^\d+ - /, "") ?? "-"}
-                          </span>
-                        </div>
+                        <span className="text-sm font-medium text-foreground truncate">
+                          {v.nomeVendedor?.replace(/^\d+ - /, "") ?? "-"}
+                        </span>
                         <ChevronRight className={`w-4 h-4 text-muted-foreground shrink-0 transition-transform ${isSelected ? "rotate-90" : ""}`} />
                       </div>
-                      <div className="flex items-center gap-3 ml-6">
-                        <span className="text-sm font-semibold text-foreground">{formatCurrency(v.faturamento)}</span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm font-semibold text-foreground">{formatCurrency(fat)}</span>
                         <span className="text-xs text-muted-foreground">{formatNumber(v.clientes)} clientes</span>
                       </div>
-                      <div className="ml-6 mt-1.5 h-1.5 bg-muted rounded-full overflow-hidden">
-                        <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${pct}%` }} />
+                      {/* Barra segmentada por tipo de receita */}
+                      <div className="mt-1.5 h-2 bg-muted rounded-full overflow-hidden flex">
+                        <div className="h-full transition-all" style={{ width: `${pctVF}%`, background: COR_VENDA_FIRME }} />
+                        <div className="h-full transition-all" style={{ width: `${pctFC}%`, background: COR_FORECAST }} />
+                        <div className="h-full transition-all" style={{ width: `${pctNP}%`, background: COR_NOVO_PROJETO }} />
                       </div>
-                      <div className="flex items-center gap-3 ml-6 mt-1">
-                        <span className="text-xs text-muted-foreground">{pct.toFixed(1)}% do total</span>
+                      <div className="flex items-center gap-3 mt-1">
+                        <span className="text-xs text-muted-foreground">{pctTotal.toFixed(1)}% do total</span>
                         <span className="text-xs text-muted-foreground">{formatKg(v.volume)}</span>
                       </div>
                     </button>
@@ -96,6 +130,47 @@ export default function Vendedores() {
               </div>
             )}
           </CardContent>
+
+          {/* Bloco Novos Projetos vs Recorrentes */}
+          {totalProjetos > 0 && (
+            <div className="border-t border-border px-4 py-4 space-y-3">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Representatividade — Projeto</p>
+              <div className="space-y-2">
+                {/* Novo Projeto */}
+                <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-sm" style={{ background: COR_NOVO_PROJ_BAR }} />
+                      <span className="text-xs text-foreground">Novo Projeto</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-foreground">{pctNovoProjeto.toFixed(1)}%</span>
+                      <span className="text-xs text-muted-foreground">{formatCurrency(totalNovoProjeto)}</span>
+                    </div>
+                  </div>
+                  <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                    <div className="h-full rounded-full transition-all" style={{ width: `${pctNovoProjeto}%`, background: COR_NOVO_PROJ_BAR }} />
+                  </div>
+                </div>
+                {/* Recorrente */}
+                <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-sm" style={{ background: COR_RECORRENTE }} />
+                      <span className="text-xs text-foreground">Recorrente</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-foreground">{pctRecorrente.toFixed(1)}%</span>
+                      <span className="text-xs text-muted-foreground">{formatCurrency(totalRecorrente)}</span>
+                    </div>
+                  </div>
+                  <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                    <div className="h-full rounded-full transition-all" style={{ width: `${pctRecorrente}%`, background: COR_RECORRENTE }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </Card>
 
         {/* Detalhes do vendedor selecionado */}
@@ -127,7 +202,7 @@ export default function Vendedores() {
                         <YAxis tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
                         <Tooltip formatter={(v: any) => formatCurrency(v)} contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12 }} />
                         <Legend />
-                        <Line type="monotone" dataKey="faturamento" name="Faturamento" stroke={COLORS[0]} strokeWidth={2} dot={{ r: 3 }} />
+                        <Line type="monotone" dataKey="faturamento" name="Faturamento" stroke={COR_VENDA_FIRME} strokeWidth={2} dot={{ r: 3 }} />
                       </LineChart>
                     </ResponsiveContainer>
                   )}
@@ -187,17 +262,20 @@ export default function Vendedores() {
               <BarChart
                 data={(performance ?? []).map((v) => ({
                   nome: v.nomeVendedor?.replace(/^\d+ - /, "") ?? "-",
-                  faturamento: Number(v.faturamento),
-                  volume: Number(v.volume),
-                  clientes: Number(v.clientes),
+                  "Venda Firme": Number(v.vendaFirme  ?? 0),
+                  "Forecast":    Number(v.forecast    ?? 0),
+                  "Novo Projeto": Number(v.novoProjeto ?? 0),
                 }))}
                 margin={{ top: 5, right: 10, left: 0, bottom: 20 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
                 <XAxis dataKey="nome" tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} angle={-20} textAnchor="end" axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
-                <Tooltip formatter={(v: any, name) => name === "faturamento" ? formatCurrency(v) : formatKg(v)} contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12 }} />
-                <Bar dataKey="faturamento" name="Faturamento" fill={COLORS[0]} radius={[4, 4, 0, 0]} />
+                <Tooltip formatter={(v: any) => formatCurrency(v)} contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12 }} />
+                <Legend />
+                <Bar dataKey="Venda Firme"  stackId="a" fill={COR_VENDA_FIRME}  radius={[0, 0, 0, 0]} />
+                <Bar dataKey="Forecast"     stackId="a" fill={COR_FORECAST}     radius={[0, 0, 0, 0]} />
+                <Bar dataKey="Novo Projeto" stackId="a" fill={COR_NOVO_PROJETO} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>

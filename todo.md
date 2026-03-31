@@ -208,3 +208,9 @@
 
 ## Ajustes Dashboard
 - [x] Remover gráfico Faturamento por Vendedor do Dashboard
+
+## Resultado Vendedores (Por Vendedor)
+- [x] Renomear título "Ranking de Vendedores" para "Resultado Vendedores"
+- [x] Remover número de colocação (#1, #2...) de cada vendedor
+- [x] Barra de progresso segmentada em 3 cores: Venda Firme (verde), Forecast (amarelo), Novo Projeto (azul)
+- [x] Adicionar bloco de representatividade Novos Projetos vs Recorrentes (coluna Projeto)
