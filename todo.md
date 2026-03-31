@@ -235,3 +235,9 @@
 ## Tela Por Vendedor — Bloco de Projeto filtrado por vendedor
 - [x] Atualizar endpoint vendedores.projetos para aceitar nomeVendedor opcional
 - [x] Quando vendedor selecionado, bloco de Representatividade por Projeto exibe dados do vendedor (não consolidado)
+
+## Dashboard — Cards de Tipo de Receita
+- [x] Adicionar link "Detalhar" abaixo de cada card (Venda Firme, Forecast, Novo Projeto) que abre o modal de detalhamento
+- [x] Clicar no card (fora do link Detalhar) filtra todos os gráficos do Dashboard pelo tipo de receita
+- [x] Indicar visualmente o filtro ativo no card com destaque e badge para limpar
+- [x] Adicionar colunas Volume (kg) e Faturamento no modal de detalhamento (já existiam no backend)

@@ -333,13 +333,20 @@ export default function Dashboard() {
   const [, navigate] = useLocation();
   const [filtros, setFiltros] = useState<Filtros>({});
   const [drillDownTipo, setDrillDownTipo] = useState<string | null>(null);
+  const [tipoReceitaFiltro, setTipoReceitaFiltro] = useState<string | null>(null);
 
-  const { data: kpis, isLoading: loadingKpis } = trpc.dashboard.kpis.useQuery(filtros);
-  const { data: evolucao, isLoading: loadingEvolucao } = trpc.dashboard.evolucaoMensal.useQuery(filtros);
+  // Filtros combinados: inclui tipoReceita quando selecionado
+  const filtrosCombinados = useMemo(
+    () => tipoReceitaFiltro ? { ...filtros, tipoReceita: tipoReceitaFiltro } : filtros,
+    [filtros, tipoReceitaFiltro]
+  );
+
+  const { data: kpis, isLoading: loadingKpis } = trpc.dashboard.kpis.useQuery(filtrosCombinados);
+  const { data: evolucao, isLoading: loadingEvolucao } = trpc.dashboard.evolucaoMensal.useQuery(filtrosCombinados);
   const { data: kpisTipo } = trpc.dashboard.kpisPorTipo.useQuery(filtros);
   const { data: totalVendas } = trpc.dashboard.totalVendas.useQuery();
-  const { data: segmentosData, isLoading: loadingSegmentos } = trpc.dashboard.segmentos.useQuery(filtros);
-  const { data: projetosData } = trpc.dashboard.projetos.useQuery(filtros);
+  const { data: segmentosData, isLoading: loadingSegmentos } = trpc.dashboard.segmentos.useQuery(filtrosCombinados);
+  const { data: projetosData } = trpc.dashboard.projetos.useQuery(filtrosCombinados);
 
   const evolucaoFormatada = (evolucao ?? []).map((e) => ({
     ...e,
@@ -476,30 +483,57 @@ export default function Dashboard() {
         </Card>
       )}
 
-      {/* Camadas de Receita — clicáveis */}
+      {/* Camadas de Receita — clique no card filtra gráficos, link Detalhar abre modal */}
+      {tipoReceitaFiltro && (
+        <div className="flex items-center gap-2 text-xs">
+          <span className="text-muted-foreground">Filtrando por:</span>
+          <Badge variant="secondary" className="gap-1">
+            {tipoReceitaLabel(tipoReceitaFiltro)}
+            <button
+              onClick={() => setTipoReceitaFiltro(null)}
+              className="ml-1 text-muted-foreground hover:text-foreground transition-colors"
+            >✕</button>
+          </Badge>
+        </div>
+      )}
       {kpisTipo && kpisTipo.filter((k) => k.tipoReceita !== "DEVOLUCAO").length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {kpisTipo
             .filter((k) => k.tipoReceita !== "DEVOLUCAO")
-            .map((k, i) => (
-              <Card
-                key={k.tipoReceita}
-                className={`card-hover cursor-pointer border border-border border-l-4 ${borderColors[i] ?? ""} bg-card group`}
-                onClick={() => setDrillDownTipo(k.tipoReceita ?? "")}
-              >
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <Badge variant="secondary" className="text-xs font-semibold">{tipoReceitaLabel(k.tipoReceita ?? "")}</Badge>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs text-muted-foreground">{formatNumber(k.clientes)} clientes</span>
-                      <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-muted-foreground transition-colors" />
+            .map((k, i) => {
+              const isActive = tipoReceitaFiltro === k.tipoReceita;
+              return (
+                <Card
+                  key={k.tipoReceita}
+                  className={`border border-l-4 ${borderColors[i] ?? ""} bg-card group transition-all duration-150 ${
+                    isActive
+                      ? "ring-2 ring-offset-1 ring-offset-background ring-[oklch(0.65_0.20_145_/_0.5)] shadow-lg"
+                      : "card-hover cursor-pointer"
+                  }`}
+                  onClick={() => setTipoReceitaFiltro(isActive ? null : (k.tipoReceita ?? null))}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <Badge variant="secondary" className="text-xs font-semibold">{tipoReceitaLabel(k.tipoReceita ?? "")}</Badge>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs text-muted-foreground">{formatNumber(k.clientes)} clientes</span>
+                        {isActive && <span className="text-[10px] text-[oklch(0.65_0.20_145)] font-semibold">● ativo</span>}
+                      </div>
                     </div>
-                  </div>
-                  <p className="stat-number text-foreground">{formatCurrency(k.faturamento)}</p>
-                  <p className="text-xs text-muted-foreground mt-1.5">{formatKg(k.volume)} · {formatNumber(k.registros)} registros</p>
-                </CardContent>
-              </Card>
-            ))}
+                    <p className="stat-number text-foreground">{formatCurrency(k.faturamento)}</p>
+                    <p className="text-xs text-muted-foreground mt-1.5">{formatKg(k.volume)} · {formatNumber(k.registros)} registros</p>
+                    {/* Link Detalhar */}
+                    <button
+                      className="mt-3 flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors group/det"
+                      onClick={(e) => { e.stopPropagation(); setDrillDownTipo(k.tipoReceita ?? ""); }}
+                    >
+                      <BarChart2 className="w-3 h-3 group-hover/det:text-[oklch(0.65_0.20_145)] transition-colors" />
+                      <span className="group-hover/det:text-[oklch(0.65_0.20_145)] transition-colors">Detalhar</span>
+                    </button>
+                  </CardContent>
+                </Card>
+              );
+            })}
         </div>
       )}
 
