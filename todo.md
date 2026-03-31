@@ -241,3 +241,6 @@
 - [x] Clicar no card (fora do link Detalhar) filtra todos os gráficos do Dashboard pelo tipo de receita
 - [x] Indicar visualmente o filtro ativo no card com destaque e badge para limpar
 - [x] Adicionar colunas Volume (kg) e Faturamento no modal de detalhamento (já existiam no backend)
+
+## Modal Detalhamento — Colunas Visíveis
+- [x] Garantir que Faturamento e Volume (kg) apareçam visivelmente na tabela (ao lado de Grupo), removendo colunas menos prioritárias se necessário para caber na tela

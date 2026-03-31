@@ -174,14 +174,11 @@ function DrillDownModal({
             <Table>
               <TableHeader>
                 <TableRow className="border-border hover:bg-transparent">
-                  <TableHead className="text-xs text-muted-foreground">Cliente</TableHead>
-                  <TableHead className="text-xs text-muted-foreground">Produto</TableHead>
-                  <TableHead className="text-xs text-muted-foreground">Grupo</TableHead>
-                  <TableHead className="text-xs text-muted-foreground">Vendedor</TableHead>
-                  <TableHead className="text-xs text-muted-foreground text-right">Faturamento</TableHead>
-                  <TableHead className="text-xs text-muted-foreground text-right">Volume (kg)</TableHead>
-                  <TableHead className="text-xs text-muted-foreground text-right">Previsão</TableHead>
-                  <TableHead className="w-8" />
+                  <TableHead className="text-xs text-muted-foreground w-[30%]">Cliente</TableHead>
+                  <TableHead className="text-xs text-muted-foreground w-[25%]">Produto</TableHead>
+                  <TableHead className="text-xs text-muted-foreground w-[20%]">Grupo</TableHead>
+                  <TableHead className="text-xs text-muted-foreground text-right w-[13%]">Faturamento</TableHead>
+                  <TableHead className="text-xs text-muted-foreground text-right w-[12%]">Volume (kg)</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -194,22 +191,17 @@ function DrillDownModal({
                       navigate(`/clientes?codParc=${row.codParc}`);
                     }}
                   >
-                    <TableCell className="text-xs font-medium text-foreground max-w-[160px] truncate">
-                      {row.razaoSocial ?? `#${row.codParc}`}
+                    <TableCell className="text-xs font-medium text-foreground truncate max-w-0">
+                      <span className="block truncate">{row.razaoSocial ?? `#${row.codParc}`}</span>
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground max-w-[160px] truncate">
-                      {row.nomeProduto ?? `#${row.codProduto}`}
+                    <TableCell className="text-xs text-muted-foreground truncate max-w-0">
+                      <span className="block truncate">{row.nomeProduto ?? `#${row.codProduto}`}</span>
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{row.grupoProduto ?? "—"}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{row.nomeVendedor ?? "—"}</TableCell>
-                    <TableCell className="text-xs font-semibold text-foreground text-right">{formatCurrency(row.faturamento)}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground text-right">{formatKg(row.volume)}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground text-right">
-                      {row.dtPrevEntrega ? new Date(row.dtPrevEntrega).toLocaleDateString("pt-BR") : "—"}
+                    <TableCell className="text-xs text-muted-foreground truncate max-w-0">
+                      <span className="block truncate">{row.grupoProduto ?? "—"}</span>
                     </TableCell>
-                    <TableCell>
-                      <ExternalLink className="w-3 h-3 text-muted-foreground/40" />
-                    </TableCell>
+                    <TableCell className="text-xs font-semibold text-foreground text-right whitespace-nowrap">{formatCurrency(row.faturamento)}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground text-right whitespace-nowrap">{formatKg(row.volume)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
