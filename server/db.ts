@@ -1,6 +1,6 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, dimCliente, dimProduto, dimVendedor, fatoVendas, insights, uploads, users } from "../drizzle/schema";
+import { InsertUser, dimCliente, dimProduto, dimVendedor, fatoVendas, insights, uploads, users, tasks, chatMessages, InsertTask } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -568,4 +568,65 @@ export async function getDrillDownTipoReceita(tipoReceita: string, f: FiltrosGlo
       fatoVendas.nomeVendedor
     )
     .orderBy(sql`SUM(${fatoVendas.valorPendente}) DESC`);
+}
+
+// ─── Tarefas ──────────────────────────────────────────────────────────────────
+export async function listTasks(filters?: { status?: string; prioridade?: string }) {
+  const db = await getDb();
+  if (!db) return [];
+  const conds: any[] = [];
+  if (filters?.status) conds.push(eq(tasks.status, filters.status as any));
+  if (filters?.prioridade) conds.push(eq(tasks.prioridade, filters.prioridade as any));
+  return db
+    .select()
+    .from(tasks)
+    .where(conds.length > 0 ? and(...conds) : undefined)
+    .orderBy(desc(tasks.createdAt));
+}
+
+export async function createTask(data: Omit<InsertTask, "id" | "createdAt" | "updatedAt">) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const result = await db.insert(tasks).values(data);
+  return { id: (result as any).insertId as number };
+}
+
+export async function updateTask(id: number, data: Partial<Omit<InsertTask, "id" | "createdAt" | "updatedAt">>) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  await db.update(tasks).set(data).where(eq(tasks.id, id));
+  return { success: true };
+}
+
+export async function deleteTask(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  await db.delete(tasks).where(eq(tasks.id, id));
+  return { success: true };
+}
+
+// ─── Chat Messages ────────────────────────────────────────────────────────────
+export async function getChatHistory(sessionId: string, limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(chatMessages)
+    .where(eq(chatMessages.sessionId, sessionId))
+    .orderBy(chatMessages.createdAt)
+    .limit(limit);
+}
+
+export async function saveChatMessage(data: { sessionId: string; userId?: number; role: "user" | "assistant"; content: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const result = await db.insert(chatMessages).values(data);
+  return { id: (result as any).insertId as number };
+}
+
+export async function clearChatHistory(sessionId: string) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  await db.delete(chatMessages).where(eq(chatMessages.sessionId, sessionId));
+  return { success: true };
 }

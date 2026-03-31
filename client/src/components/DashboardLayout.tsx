@@ -25,8 +25,10 @@ import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
 import {
   BarChart3,
+  Bot,
   Brain,
   LayoutDashboard,
+  ListTodo,
   LogOut,
   Package,
   PanelLeft,
@@ -59,6 +61,13 @@ const menuItems = [
     group: "Inteligência",
     items: [
       { icon: Brain, label: "Insights de IA", path: "/insights", color: "text-[oklch(0.76_0.22_340)]" },
+      { icon: Bot, label: "Assistente IA", path: "/chatbot", color: "text-[oklch(0.72_0.22_310)]" },
+    ],
+  },
+  {
+    group: "Produtividade",
+    items: [
+      { icon: ListTodo, label: "Tarefas", path: "/tarefas", color: "text-[oklch(0.62_0.18_250)]" },
     ],
   },
   {

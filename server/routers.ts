@@ -33,6 +33,13 @@ import {
   upsertVendedor,
   getTotalVendas,
   getDrillDownTipoReceita,
+  listTasks,
+  createTask,
+  updateTask,
+  deleteTask,
+  getChatHistory,
+  saveChatMessage,
+  clearChatHistory,
 } from "./db";
 import { invokeLLM } from "./_core/llm";
 import { processarExcel } from "./excel-processor";
@@ -74,6 +81,7 @@ export const appRouter = router({
       .input(z.object({ tipoReceita: z.string(), filtros: filtrosSchema.optional() }))
       .query(({ input }) => getDrillDownTipoReceita(input.tipoReceita, input.filtros ?? {})),
     segmentos: publicProcedure.input(filtrosSchema).query(({ input }) => getPerformanceSegmentos(input)),
+    vendedores: publicProcedure.input(filtrosSchema).query(({ input }) => getPerformanceVendedores(input)),
   }),
 
   // ─── Vendedores ─────────────────────────────────────────────────────────────
@@ -264,7 +272,126 @@ Responda APENAS com o JSON array, sem markdown ou explicações.`;
     }),
   }),
 
-  // ─── Uploads / Importação ────────────────────────────────────────────────────
+  // ─── Tarefas ──────────────────────────────────────────────────────────────────────
+  tasks: router({
+    list: publicProcedure
+      .input(z.object({ status: z.string().optional(), prioridade: z.string().optional() }).optional())
+      .query(({ input }) => listTasks(input ?? {})),
+
+    create: protectedProcedure
+      .input(z.object({
+        titulo: z.string().min(1),
+        descricao: z.string().optional(),
+        status: z.enum(["A_FAZER", "EM_ANDAMENTO", "CONCLUIDA", "CANCELADA"]).optional(),
+        prioridade: z.enum(["BAIXA", "MEDIA", "ALTA", "URGENTE"]).optional(),
+        responsavel: z.string().optional(),
+        prazo: z.string().optional(),
+      }))
+      .mutation(({ input, ctx }) => createTask({
+        titulo: input.titulo,
+        descricao: input.descricao,
+        status: input.status ?? "A_FAZER",
+        prioridade: input.prioridade ?? "MEDIA",
+        responsavel: input.responsavel,
+        prazo: input.prazo ? new Date(input.prazo) : undefined,
+        criadoPor: ctx.user.name ?? ctx.user.email ?? "Usuário",
+        criadoPorId: ctx.user.id,
+      })),
+
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        titulo: z.string().min(1).optional(),
+        descricao: z.string().optional(),
+        status: z.enum(["A_FAZER", "EM_ANDAMENTO", "CONCLUIDA", "CANCELADA"]).optional(),
+        prioridade: z.enum(["BAIXA", "MEDIA", "ALTA", "URGENTE"]).optional(),
+        responsavel: z.string().optional(),
+        prazo: z.string().optional().nullable(),
+      }))
+      .mutation(({ input }) => {
+        const { id, prazo, ...rest } = input;
+        return updateTask(id, {
+          ...rest,
+          prazo: prazo ? new Date(prazo) : undefined,
+        });
+      }),
+
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(({ input }) => deleteTask(input.id)),
+  }),
+
+  // ─── Chatbot ──────────────────────────────────────────────────────────────────────
+  chatbot: router({
+    history: protectedProcedure
+      .input(z.object({ sessionId: z.string() }))
+      .query(({ input }) => getChatHistory(input.sessionId)),
+
+    send: protectedProcedure
+      .input(z.object({
+        sessionId: z.string(),
+        message: z.string().min(1),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        // Salvar mensagem do usuário
+        await saveChatMessage({
+          sessionId: input.sessionId,
+          userId: ctx.user.id,
+          role: "user",
+          content: input.message,
+        });
+
+        // Buscar histórico recente para contexto
+        const history = await getChatHistory(input.sessionId, 20);
+
+        // Buscar contexto comercial resumido
+        const [kpis, vendedores, segmentos] = await Promise.all([
+          getKpisGlobais({}),
+          getPerformanceVendedores({}),
+          getPerformanceSegmentos({}),
+        ]);
+
+        const contextoComercial = `
+Dados comerciais atuais:
+- Faturamento Líquido: R$ ${Number(kpis?.faturamentoTotal ?? 0).toLocaleString("pt-BR")}
+- Volume Líquido: ${Number(kpis?.volumeTotal ?? 0).toLocaleString("pt-BR")} kg
+- Preço Médio: R$ ${Number(kpis?.precoMedio ?? 0).toLocaleString("pt-BR")}/kg
+- Clientes Ativos: ${kpis?.clientesAtivos ?? 0}
+- Produtos Vendidos: ${kpis?.produtosVendidos ?? 0}
+- Top Vendedores: ${vendedores.slice(0, 5).map((v) => `${v.nomeVendedor} (R$ ${Number(v.faturamento).toLocaleString("pt-BR")})`).join(", ")}
+- Top Segmentos: ${segmentos.slice(0, 5).map((s) => `${s.segmento} (R$ ${Number(s.faturamento).toLocaleString("pt-BR")})`).join(", ")}
+`;
+
+        // Montar mensagens para a IA
+        const messages: { role: "system" | "user" | "assistant"; content: string }[] = [
+          {
+            role: "system",
+            content: `Você é um assistente de análise comercial B2B especializado em ingredientes alimentícios. Responda sempre em português brasileiro de forma clara, objetiva e acionável. Use os dados comerciais abaixo como contexto quando relevante.\n\n${contextoComercial}`,
+          },
+          ...history.slice(-18).map((m) => ({ role: m.role as "user" | "assistant", content: m.content })),
+        ];
+
+        const response = await invokeLLM({ messages });
+        const assistantContent = response.choices[0]?.message?.content ?? "Desculpe, não consegui processar sua mensagem.";
+        const content = typeof assistantContent === "string" ? assistantContent : JSON.stringify(assistantContent);
+
+        // Salvar resposta da IA
+        await saveChatMessage({
+          sessionId: input.sessionId,
+          userId: ctx.user.id,
+          role: "assistant",
+          content,
+        });
+
+        return { content };
+      }),
+
+    clear: protectedProcedure
+      .input(z.object({ sessionId: z.string() }))
+      .mutation(({ input }) => clearChatHistory(input.sessionId)),
+  }),
+
+  // ─── Uploads / Importação ──────────────────────────────────────────────────────────────────────
   uploads: router({
     lista: publicProcedure.query(() => getUploads()),
 

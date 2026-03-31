@@ -221,6 +221,113 @@ function DrillDownModal({
   );
 }
 
+// ─── Gráfico de Vendedores ───────────────────────────────────────────────────
+const VENDEDOR_COLORS = [
+  "oklch(0.72 0.22 310)",  // roxo
+  "oklch(0.65 0.20 145)",  // verde
+  "oklch(0.62 0.18 250)",  // azul
+  "oklch(0.82 0.18 85)",   // amarelo
+  "oklch(0.70 0.18 195)",  // ciano
+  "oklch(0.68 0.16 30)",   // laranja
+  "oklch(0.65 0.22 25)",   // vermelho
+  "oklch(0.60 0.14 280)",  // índigo
+];
+
+const VendedorTooltip = ({ active, payload }: any) => {
+  if (!active || !payload?.length) return null;
+  const d = payload[0].payload;
+  return (
+    <div className="bg-card border border-border rounded-xl px-4 py-3 shadow-2xl text-xs min-w-[200px]">
+      <p className="font-semibold text-foreground mb-2">{d.nomeVendedor}</p>
+      <div className="space-y-1">
+        <div className="flex justify-between gap-4">
+          <span className="text-muted-foreground">Faturamento</span>
+          <span className="font-semibold text-foreground tabular-nums">{formatCurrency(d.faturamento)}</span>
+        </div>
+        <div className="flex justify-between gap-4">
+          <span className="text-muted-foreground">Volume</span>
+          <span className="text-foreground tabular-nums">{formatKg(d.volume)}</span>
+        </div>
+        <div className="flex justify-between gap-4">
+          <span className="text-muted-foreground">Clientes</span>
+          <span className="text-foreground tabular-nums">{d.clientes}</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+function VendedoresBarChart({
+  data,
+  onNavigate,
+}: {
+  data: { nomeVendedor: string | null; faturamento: number; volume: number; clientes: number }[];
+  onNavigate: (vendedor: string) => void;
+}) {
+  const sorted = [...data]
+    .sort((a, b) => Number(b.faturamento) - Number(a.faturamento))
+    .slice(0, 12) // máx 12 vendedores para não poluir
+    .map((d, i) => ({
+      ...d,
+      nomeVendedor: d.nomeVendedor ?? "Sem vendedor",
+      faturamento: Number(d.faturamento),
+      volume: Number(d.volume),
+      clientes: Number(d.clientes),
+      color: VENDEDOR_COLORS[i % VENDEDOR_COLORS.length],
+    }));
+
+  const height = Math.max(220, sorted.length * 38);
+
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <BarChart
+        data={sorted}
+        layout="vertical"
+        margin={{ top: 4, right: 80, left: 8, bottom: 4 }}
+        onClick={(d) => {
+          const nome = d?.activePayload?.[0]?.payload?.nomeVendedor;
+          if (nome) onNavigate(nome);
+        }}
+        style={{ cursor: "pointer" }}
+      >
+        <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" horizontal={false} />
+        <XAxis
+          type="number"
+          tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }}
+          axisLine={false}
+          tickLine={false}
+          tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`}
+        />
+        <YAxis
+          type="category"
+          dataKey="nomeVendedor"
+          tick={{ fontSize: 11, fill: "oklch(0.62 0.012 265)" }}
+          axisLine={false}
+          tickLine={false}
+          width={130}
+          tickFormatter={(v: string) => v.length > 18 ? v.slice(0, 18) + "…" : v}
+        />
+        <Tooltip content={<VendedorTooltip />} cursor={{ fill: "oklch(0.22 0.008 265 / 0.5)" }} />
+        {sorted.map((d, i) => (
+          <Bar
+            key={d.nomeVendedor}
+            dataKey="faturamento"
+            name={d.nomeVendedor}
+            fill={VENDEDOR_COLORS[i % VENDEDOR_COLORS.length]}
+            radius={[0, 4, 4, 0]}
+            maxBarSize={28}
+            label={{
+              position: "right",
+              formatter: (v: number) => formatCurrency(v),
+              style: { fontSize: 10, fill: "oklch(0.62 0.012 265)", fontVariantNumeric: "tabular-nums" },
+            }}
+          />
+        ))}
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
 // ─── Bloco de Segmentos ─────────────────────────────────────────────────────
 const SEG_COLORS = [
   "oklch(0.62 0.18 250)",  // azul
@@ -290,6 +397,7 @@ export default function Dashboard() {
   const { data: kpisTipo } = trpc.dashboard.kpisPorTipo.useQuery(filtros);
   const { data: totalVendas } = trpc.dashboard.totalVendas.useQuery();
   const { data: segmentosData, isLoading: loadingSegmentos } = trpc.dashboard.segmentos.useQuery(filtros);
+  const { data: vendedoresData, isLoading: loadingVendedores } = trpc.dashboard.vendedores.useQuery(filtros);
 
   const evolucaoFormatada = (evolucao ?? []).map((e) => ({
     ...e,
@@ -453,20 +561,20 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Representatividade por Segmento */}
-      {!loadingSegmentos && segmentosData && segmentosData.length > 0 && (
+      {/* Gráfico de Faturamento por Vendedor */}
+      {!loadingVendedores && vendedoresData && vendedoresData.length > 0 && (
         <Card className="border border-border bg-card">
-          <CardHeader className="pb-3 pt-5 px-5">
+          <CardHeader className="pb-2 pt-5 px-5">
             <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <div className="w-6 h-6 rounded-md icon-blue flex items-center justify-center shrink-0">
-                <BarChart2 className="w-3.5 h-3.5" />
+              <div className="w-6 h-6 rounded-md icon-purple flex items-center justify-center shrink-0">
+                <Users className="w-3.5 h-3.5" />
               </div>
-              Representatividade por Segmento
-              <span className="text-[10px] text-muted-foreground font-normal ml-1">· faturamento por perfil de cliente</span>
+              Faturamento por Vendedor
+              <span className="text-[10px] text-muted-foreground font-normal ml-1">· clique para ver detalhes</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="px-5 pb-5">
-            <SegmentosBlock data={segmentosData} />
+          <CardContent className="px-3 pb-4">
+            <VendedoresBarChart data={vendedoresData} onNavigate={(v) => navigate(`/vendedores?vendedor=${encodeURIComponent(v)}`)} />
           </CardContent>
         </Card>
       )}

@@ -160,10 +160,38 @@ export const insights = mysqlTable("insights", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
-// ─── Tipos exportados ─────────────────────────────────────────────────────────
+// ─── Tarefas ──────────────────────────────────────────────────────────────────────
+export const tasks = mysqlTable("tasks", {
+  id: int("id").autoincrement().primaryKey(),
+  titulo: varchar("titulo", { length: 255 }).notNull(),
+  descricao: text("descricao"),
+  status: mysqlEnum("status", ["A_FAZER", "EM_ANDAMENTO", "CONCLUIDA", "CANCELADA"]).default("A_FAZER").notNull(),
+  prioridade: mysqlEnum("prioridade", ["BAIXA", "MEDIA", "ALTA", "URGENTE"]).default("MEDIA").notNull(),
+  responsavel: varchar("responsavel", { length: 100 }),
+  prazo: date("prazo"),
+  criadoPor: varchar("criado_por", { length: 100 }),
+  criadoPorId: int("criado_por_id"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+// ─── Mensagens de Chat ─────────────────────────────────────────────────────────────
+export const chatMessages = mysqlTable("chat_messages", {
+  id: int("id").autoincrement().primaryKey(),
+  sessionId: varchar("session_id", { length: 64 }).notNull(),
+  userId: int("user_id"),
+  role: mysqlEnum("role", ["user", "assistant"]).notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+// ─── Tipos exportados ─────────────────────────────────────────────────
 export type DimCliente = typeof dimCliente.$inferSelect;
 export type DimProduto = typeof dimProduto.$inferSelect;
 export type DimVendedor = typeof dimVendedor.$inferSelect;
 export type FatoVendas = typeof fatoVendas.$inferSelect;
 export type Upload = typeof uploads.$inferSelect;
 export type Insight = typeof insights.$inferSelect;
+export type Task = typeof tasks.$inferSelect;
+export type InsertTask = typeof tasks.$inferInsert;
+export type ChatMessage = typeof chatMessages.$inferSelect;

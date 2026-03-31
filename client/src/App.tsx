@@ -11,6 +11,8 @@ import Produtos from "./pages/Produtos";
 
 import Insights from "./pages/Insights";
 import Importacao from "./pages/Importacao";
+import Tarefas from "./pages/Tarefas";
+import Chatbot from "./pages/Chatbot";
 import DashboardLayout from "./components/DashboardLayout";
 
 function Router() {
@@ -23,6 +25,8 @@ function Router() {
         <Route path={"/produtos"} component={Produtos} />
           <Route path={"/insights"} component={Insights} />
         <Route path={"/importacao"} component={Importacao} />
+        <Route path={"/tarefas"} component={Tarefas} />
+        <Route path={"/chatbot"} component={Chatbot} />
         <Route path={"/404"} component={NotFound} />
         <Route component={NotFound} />
       </Switch>

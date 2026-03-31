@@ -186,3 +186,22 @@
 ## Segmentos no Dashboard
 - [x] Remover página Por Segmento do menu lateral, App.tsx e arquivo Segmentos.tsx
 - [x] Adicionar bloco de representatividade por segmento no Dashboard abaixo dos cards de receita (faturamento e % do total por segmento)
+
+## Gráfico de Vendedores e Reordenação do Dashboard
+- [ ] Adicionar endpoint dashboard.vendedores para retornar faturamento por vendedor com filtros globais
+- [ ] Adicionar gráfico de barras horizontais "Faturamento por Vendedor" no Dashboard, acima do bloco de segmentos
+- [ ] Mover bloco de Representatividade por Segmento para o final da página (após gráfico de volume mensal)
+
+## Página de Chatbot com IA
+- [x] Criar procedure tRPC chatbot.send com invokeLLM e contexto comercial (KPIs, vendedores, segmentos)
+- [x] Criar página Chatbot.tsx com interface de chat (histórico de mensagens, input, envio)
+- [x] Suporte a streaming de resposta com indicador de digitação
+- [x] Adicionar Chatbot ao menu lateral e rota /chatbot
+
+## Página de Gerenciador de Tarefas
+- [x] Criar tabela tasks no banco (id, titulo, descricao, status, prioridade, responsavel, prazo, criado_em, atualizado_em)
+- [x] Criar procedures tRPC: tasks.list, tasks.create, tasks.update, tasks.delete
+- [x] Criar página Tarefas.tsx com lista de tarefas, filtros por status/prioridade e formulário de criação
+- [x] Suporte a status: A Fazer, Em Andamento, Concluiía, Cancelada
+- [x] Suporte a prioridade: Baixa, Média, Alta, Urgente
+- [x] Adicionar Tarefas ao menu lateral e rota /tarefas
