@@ -563,6 +563,19 @@ export default function Dashboard() {
         </Card>
       )}
 
+      {/* Representatividade por Segmento — último bloco */}
+      {!loadingSegmentos && segmentosData && segmentosData.length > 0 && (
+        <SegmentosBlock
+          data={segmentosData.map((s) => ({
+            ...s,
+            faturamento: Number(s.faturamento),
+            volume: Number(s.volume),
+            clientes: Number(s.clientes),
+            produtos: Number(s.produtos),
+          }))}
+        />
+      )}
+
       {/* Modal de Drill-Down */}
       <DrillDownModal
         open={!!drillDownTipo}

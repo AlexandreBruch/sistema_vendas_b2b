@@ -188,9 +188,9 @@
 - [x] Adicionar bloco de representatividade por segmento no Dashboard abaixo dos cards de receita (faturamento e % do total por segmento)
 
 ## Gráfico de Vendedores e Reordenação do Dashboard
-- [ ] Adicionar endpoint dashboard.vendedores para retornar faturamento por vendedor com filtros globais
-- [ ] Adicionar gráfico de barras horizontais "Faturamento por Vendedor" no Dashboard, acima do bloco de segmentos
-- [ ] Mover bloco de Representatividade por Segmento para o final da página (após gráfico de volume mensal)
+- [x] Adicionar endpoint dashboard.vendedores para retornar faturamento por vendedor com filtros globais
+- [x] Adicionar gráfico de barras horizontais "Faturamento por Vendedor" no Dashboard, acima do bloco de segmentos (removido a pedido do usuário)
+- [x] Mover bloco de Representatividade por Segmento para o final da página (após gráfico de volume mensal)
 
 ## Página de Chatbot com IA
 - [x] Criar procedure tRPC chatbot.send com invokeLLM e contexto comercial (KPIs, vendedores, segmentos)
