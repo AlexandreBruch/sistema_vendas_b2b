@@ -10,7 +10,7 @@ import {
 } from "recharts";
 import { Users, TrendingUp, ChevronRight } from "lucide-react";
 
-const COLORS = ["oklch(0.65 0.20 145)", "oklch(0.62 0.18 250)", "oklch(0.75 0.18 55)"];
+const COLORS = ["oklch(0.65 0.20 145)", "oklch(0.62 0.18 250)", "oklch(0.82 0.18 85)"];
 
 export default function Vendedores() {
   const [, navigate] = useLocation();

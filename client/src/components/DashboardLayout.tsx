@@ -26,7 +26,6 @@ import { useIsMobile } from "@/hooks/useMobile";
 import {
   BarChart3,
   Brain,
-  GitFork,
   LayoutDashboard,
   LogOut,
   Package,
@@ -47,7 +46,6 @@ const menuItems = [
     group: "Visão Geral",
     items: [
       { icon: LayoutDashboard, label: "Dashboard", path: "/", color: "text-[oklch(0.65_0.20_145)]" },
-      { icon: GitFork, label: "Pipeline Comercial", path: "/pipeline", color: "text-[oklch(0.70_0.18_250)]" },
     ],
   },
   {

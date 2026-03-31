@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import FiltrosGlobais, { Filtros } from "@/components/FiltrosGlobais";
 import { formatCurrency, formatKg, formatNumber, formatMes, tipoReceitaLabel } from "@/lib/utils";
 import {
-  AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Legend, PieChart, Pie, Cell,
 } from "recharts";
 import {
@@ -17,12 +17,18 @@ import {
   AlertTriangle, RotateCcw, Search, ChevronRight, ExternalLink,
 } from "lucide-react";
 
+// Verde=Venda Firme, Amarelo=Forecast, Azul=Novo Projeto, Vermelho=Devoluções
+const COLOR_VENDA_FIRME  = "oklch(0.65 0.20 145)";   // verde
+const COLOR_FORECAST     = "oklch(0.82 0.18 85)";    // amarelo
+const COLOR_NOVO_PROJETO = "oklch(0.62 0.18 250)";   // azul
+const COLOR_DEVOLUCAO    = "oklch(0.65 0.22 25)";    // vermelho
+
 const CHART_COLORS = [
-  "oklch(0.65 0.20 145)",
-  "oklch(0.62 0.18 250)",
-  "oklch(0.75 0.18 55)",
-  "oklch(0.65 0.22 310)",
-  "oklch(0.65 0.22 25)",
+  COLOR_VENDA_FIRME,
+  COLOR_FORECAST,
+  COLOR_NOVO_PROJETO,
+  COLOR_DEVOLUCAO,
+  "oklch(0.72 0.22 310)",
 ];
 
 const TIPO_RECEITA_MAP: Record<string, string> = {
@@ -224,12 +230,20 @@ export default function Dashboard() {
     novoProjeto: Number(e.novoProjeto),
   }));
 
+  const TIPO_COLOR_MAP: Record<string, string> = {
+    VENDA_FIRME:  COLOR_VENDA_FIRME,
+    FORECAST:     COLOR_FORECAST,
+    NOVO_PROJETO: COLOR_NOVO_PROJETO,
+    DEVOLUCAO:    COLOR_DEVOLUCAO,
+  };
+
   const pieData = (kpisTipo ?? [])
     .filter((k) => k.tipoReceita !== "DEVOLUCAO")
     .map((k) => ({
       name: tipoReceitaLabel(k.tipoReceita ?? ""),
       value: Number(k.faturamento),
       tipo: k.tipoReceita ?? "",
+      color: TIPO_COLOR_MAP[k.tipoReceita ?? ""] ?? CHART_COLORS[0],
     }));
 
   const hasData = (totalVendas ?? 0) > 0;
@@ -253,10 +267,11 @@ export default function Dashboard() {
     if (data?.tipo) setDrillDownTipo(data.tipo);
   };
 
+  // Verde=Venda Firme, Amarelo=Forecast, Azul=Novo Projeto
   const borderColors = [
-    "border-l-[oklch(0.65_0.20_145)]",
-    "border-l-[oklch(0.62_0.18_250)]",
-    "border-l-[oklch(0.75_0.18_55)]",
+    "border-l-[oklch(0.65_0.20_145)]",  // verde - Venda Firme
+    "border-l-[oklch(0.82_0.18_85)]",   // amarelo - Forecast
+    "border-l-[oklch(0.62_0.18_250)]",  // azul - Novo Projeto
   ];
 
   return (
@@ -384,24 +399,16 @@ export default function Dashboard() {
               <div className="h-64 flex items-center justify-center text-muted-foreground text-sm">Sem dados no período</div>
             ) : (
               <ResponsiveContainer width="100%" height={260}>
-                <AreaChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }} onClick={handleBarClick} style={{ cursor: "pointer" }}>
-                  <defs>
-                    {["gradVenda", "gradForecast", "gradProjeto"].map((id, i) => (
-                      <linearGradient key={id} id={id} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor={CHART_COLORS[i]} stopOpacity={0.25} />
-                        <stop offset="95%" stopColor={CHART_COLORS[i]} stopOpacity={0} />
-                      </linearGradient>
-                    ))}
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
+                <BarChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }} onClick={handleBarClick} style={{ cursor: "pointer" }} barCategoryGap="20%" barGap={2}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" vertical={false} />
                   <XAxis dataKey="mesLabel" tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
-                  <Tooltip content={<CustomTooltip />} />
+                  <Tooltip content={<CustomTooltip />} cursor={{ fill: "oklch(0.22 0.008 265 / 0.5)" }} />
                   <Legend wrapperStyle={{ fontSize: 12, color: "oklch(0.52 0.012 265)" }} />
-                  <Area type="monotone" dataKey="vendaFirme" name="Venda Firme" stroke={CHART_COLORS[0]} fill="url(#gradVenda)" strokeWidth={2} dot={false} />
-                  <Area type="monotone" dataKey="forecast" name="Forecast" stroke={CHART_COLORS[1]} fill="url(#gradForecast)" strokeWidth={2} dot={false} />
-                  <Area type="monotone" dataKey="novoProjeto" name="Novo Projeto" stroke={CHART_COLORS[2]} fill="url(#gradProjeto)" strokeWidth={2} strokeDasharray="5 5" dot={false} />
-                </AreaChart>
+                  <Bar dataKey="vendaFirme" name="Venda Firme" fill={COLOR_VENDA_FIRME} radius={[3, 3, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="forecast" name="Forecast" fill={COLOR_FORECAST} radius={[3, 3, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="novoProjeto" name="Novo Projeto" fill={COLOR_NOVO_PROJETO} radius={[3, 3, 0, 0]} maxBarSize={28} />
+                </BarChart>
               </ResponsiveContainer>
             )}
           </CardContent>
@@ -431,22 +438,22 @@ export default function Dashboard() {
                       onClick={handlePieClick}
                       style={{ cursor: "pointer" }}
                     >
-                      {pieData.map((_, i) => (
-                        <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                      {pieData.map((item, i) => (
+                        <Cell key={i} fill={item.color} />
                       ))}
                     </Pie>
                     <Tooltip formatter={(v: any) => formatCurrency(v)} contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12 }} />
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="space-y-2.5 mt-3">
-                  {pieData.map((item, i) => (
+                      {pieData.map((item, i) => (
                     <div
                       key={item.name}
                       className="flex items-center justify-between text-xs cursor-pointer hover:opacity-80 transition-opacity"
                       onClick={() => setDrillDownTipo(item.tipo)}
                     >
                       <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 rounded-full shrink-0" style={{ background: CHART_COLORS[i % CHART_COLORS.length] }} />
+                        <div className="w-2 h-2 rounded-full shrink-0" style={{ background: item.color }} />
                         <span className="text-muted-foreground">{item.name}</span>
                       </div>
                       <div className="flex items-center gap-1">

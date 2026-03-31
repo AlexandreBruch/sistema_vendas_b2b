@@ -11,7 +11,7 @@ import {
 } from "recharts";
 import { Tag, TrendingUp, TrendingDown } from "lucide-react";
 
-const COLORS = ["oklch(0.65 0.20 145)", "oklch(0.62 0.18 250)", "oklch(0.75 0.18 55)", "oklch(0.65 0.22 310)", "oklch(0.65 0.22 25)"];
+const COLORS = ["oklch(0.65 0.20 145)", "oklch(0.62 0.18 250)", "oklch(0.82 0.18 85)", "oklch(0.65 0.22 310)", "oklch(0.65 0.22 25)"];
 
 export default function Segmentos() {
   const search = useSearch();

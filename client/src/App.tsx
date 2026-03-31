@@ -9,7 +9,6 @@ import Vendedores from "./pages/Vendedores";
 import Clientes from "./pages/Clientes";
 import Produtos from "./pages/Produtos";
 import Segmentos from "./pages/Segmentos";
-import Pipeline from "./pages/Pipeline";
 import Insights from "./pages/Insights";
 import Importacao from "./pages/Importacao";
 import DashboardLayout from "./components/DashboardLayout";
@@ -23,7 +22,6 @@ function Router() {
         <Route path={"/clientes"} component={Clientes} />
         <Route path={"/produtos"} component={Produtos} />
         <Route path={"/segmentos"} component={Segmentos} />
-        <Route path={"/pipeline"} component={Pipeline} />
         <Route path={"/insights"} component={Insights} />
         <Route path={"/importacao"} component={Importacao} />
         <Route path={"/404"} component={NotFound} />

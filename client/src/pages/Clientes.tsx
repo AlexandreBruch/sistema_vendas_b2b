@@ -9,7 +9,8 @@ import { formatCurrency, formatKg, formatNumber, formatMes, getStatusCliente } f
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
 import { Search, ShoppingBag, X } from "lucide-react";
 
-const COLORS = ["oklch(0.65 0.20 145)", "oklch(0.62 0.18 250)", "oklch(0.75 0.18 55)"];
+// Verde=Venda Firme, Amarelo=Forecast, Azul=Novo Projeto, Vermelho=Devoluções
+const COLORS = ["oklch(0.65 0.20 145)", "oklch(0.82 0.18 85)", "oklch(0.62 0.18 250)", "oklch(0.65 0.22 25)"];
 
 export default function Clientes() {
   const search = useSearch();

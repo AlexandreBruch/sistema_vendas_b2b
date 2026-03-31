@@ -144,11 +144,11 @@
 - [x] Garantir que os labels "ENTREGA DE" e "ENTREGA ATÉ" fiquem alinhados com os outros filtros
 
 ## Drill-down nos Cards de Receita
-- [ ] Criar endpoint backend: drill-down por tipo de receita com clientes, produtos, faturamento e volume KG
-- [ ] Implementar modal de drill-down clicável nos cards Venda Firme, Forecast e Novo Projeto
-- [ ] Tabela com colunas: Cliente, Produto, Faturamento (R$), Volume (KG), Previsão de Entrega
-- [ ] Suporte a filtros globais no drill-down (herdar filtros ativos)
-- [ ] Ordenação por faturamento decrescente como padrão
+- [x] Criar endpoint backend: drill-down por tipo de receita com clientes, produtos, faturamento e volume KG
+- [x] Implementar modal de drill-down clicável nos cards Venda Firme, Forecast e Novo Projeto
+- [x] Tabela com colunas: Cliente, Produto, Faturamento (R$), Volume (KG), Previsão de Entrega
+- [x] Suporte a filtros globais no drill-down (herdar filtros ativos)
+- [x] Ordenação por faturamento decrescente como padrão
 
 ## Interatividade e Navegação por Clique
 - [x] Endpoint getDrillDownTipoReceita: detalhe por cliente+produto para cada tipo de receita
@@ -164,3 +164,12 @@
 - [x] Dashboard: clique em vendedor no gráfico comparativo navega para /vendedores com ?vendedor=...
 - [x] Produtos e Segmentos: leitura de URL params para aplicar filtro inicial ao entrar na página
 - [x] Segmentos: clique em linha da tabela navega para /segmentos com ?segmento=...
+
+## Gráfico de Evolução Mensal
+- [x] Converter gráfico de área para colunas agrupadas (BarChart) com Venda Firme, Forecast e Novo Projeto lado a lado por mês
+
+## Remoção de Módulos
+- [x] Remover visão Pipeline Comercial: menu lateral, rota App.tsx, arquivo Pipeline.tsx e router backend
+
+## Paleta de Cores por Tipo de Receita
+- [x] Verde = Venda Firme, Amarelo = Forecast, Azul = Novo Projeto, Vermelho = Devoluções em todos os gráficos, cards e badges
