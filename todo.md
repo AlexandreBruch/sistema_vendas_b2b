@@ -182,3 +182,7 @@
 
 ## Tooltip Detalhado no Gráfico
 - [x] Atualizar CustomTooltip do gráfico de evolução mensal: exibir Venda Firme, Forecast, Novo Projeto individualmente com cor e total do mês
+
+## Segmentos no Dashboard
+- [x] Remover página Por Segmento do menu lateral, App.tsx e arquivo Segmentos.tsx
+- [x] Adicionar bloco de representatividade por segmento no Dashboard abaixo dos cards de receita (faturamento e % do total por segmento)

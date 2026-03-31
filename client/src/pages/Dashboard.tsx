@@ -14,7 +14,7 @@ import {
 } from "recharts";
 import {
   TrendingUp, Users, Package, DollarSign, Scale,
-  AlertTriangle, RotateCcw, Search, ChevronRight, ExternalLink,
+  AlertTriangle, RotateCcw, Search, ChevronRight, ExternalLink, BarChart2,
 } from "lucide-react";
 
 // Verde=Venda Firme, Amarelo=Forecast, Azul=Novo Projeto, Vermelho=Devoluções
@@ -221,6 +221,64 @@ function DrillDownModal({
   );
 }
 
+// ─── Bloco de Segmentos ─────────────────────────────────────────────────────
+const SEG_COLORS = [
+  "oklch(0.62 0.18 250)",  // azul
+  "oklch(0.65 0.20 145)",  // verde
+  "oklch(0.82 0.18 85)",   // amarelo
+  "oklch(0.72 0.22 310)",  // roxo
+  "oklch(0.65 0.22 25)",   // vermelho
+  "oklch(0.70 0.18 195)",  // ciano
+  "oklch(0.68 0.16 30)",   // laranja
+  "oklch(0.60 0.14 280)",  // índigo
+];
+
+function SegmentosBlock({ data }: { data: { segmento: string | null; faturamento: number; volume: number; clientes: number; produtos: number }[] }) {
+  const totalFat = data.reduce((s, r) => s + Number(r.faturamento), 0);
+  const sorted = [...data].sort((a, b) => Number(b.faturamento) - Number(a.faturamento));
+
+  return (
+    <div className="space-y-3">
+      {sorted.map((seg, i) => {
+        const fat = Number(seg.faturamento);
+        const pct = totalFat > 0 ? (fat / totalFat) * 100 : 0;
+        const color = SEG_COLORS[i % SEG_COLORS.length];
+        const label = seg.segmento ?? "Sem segmento";
+        return (
+          <div key={label} className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: color }} />
+                <span className="font-medium text-foreground truncate max-w-[200px]" title={label}>{label}</span>
+                <span className="text-muted-foreground shrink-0">
+                  · {seg.clientes} {Number(seg.clientes) === 1 ? "cliente" : "clientes"}
+                </span>
+              </div>
+              <div className="flex items-center gap-3 shrink-0 ml-4">
+                <span className="text-muted-foreground tabular-nums">{formatKg(Number(seg.volume))}</span>
+                <span className="font-semibold text-foreground tabular-nums">{formatCurrency(fat)}</span>
+                <span
+                  className="text-[11px] font-bold tabular-nums w-10 text-right"
+                  style={{ color }}
+                >
+                  {pct.toFixed(1)}%
+                </span>
+              </div>
+            </div>
+            {/* Barra de progresso */}
+            <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{ width: `${pct}%`, background: color }}
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 // ─── Dashboard Principal ──────────────────────────────────────────────────────
 export default function Dashboard() {
   const [, navigate] = useLocation();
@@ -231,6 +289,7 @@ export default function Dashboard() {
   const { data: evolucao, isLoading: loadingEvolucao } = trpc.dashboard.evolucaoMensal.useQuery(filtros);
   const { data: kpisTipo } = trpc.dashboard.kpisPorTipo.useQuery(filtros);
   const { data: totalVendas } = trpc.dashboard.totalVendas.useQuery();
+  const { data: segmentosData, isLoading: loadingSegmentos } = trpc.dashboard.segmentos.useQuery(filtros);
 
   const evolucaoFormatada = (evolucao ?? []).map((e) => ({
     ...e,
@@ -392,6 +451,24 @@ export default function Dashboard() {
               </Card>
             ))}
         </div>
+      )}
+
+      {/* Representatividade por Segmento */}
+      {!loadingSegmentos && segmentosData && segmentosData.length > 0 && (
+        <Card className="border border-border bg-card">
+          <CardHeader className="pb-3 pt-5 px-5">
+            <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <div className="w-6 h-6 rounded-md icon-blue flex items-center justify-center shrink-0">
+                <BarChart2 className="w-3.5 h-3.5" />
+              </div>
+              Representatividade por Segmento
+              <span className="text-[10px] text-muted-foreground font-normal ml-1">· faturamento por perfil de cliente</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-5 pb-5">
+            <SegmentosBlock data={segmentosData} />
+          </CardContent>
+        </Card>
       )}
 
       {/* Charts row */}

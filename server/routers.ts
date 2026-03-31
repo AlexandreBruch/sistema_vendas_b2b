@@ -73,6 +73,7 @@ export const appRouter = router({
     drillDown: publicProcedure
       .input(z.object({ tipoReceita: z.string(), filtros: filtrosSchema.optional() }))
       .query(({ input }) => getDrillDownTipoReceita(input.tipoReceita, input.filtros ?? {})),
+    segmentos: publicProcedure.input(filtrosSchema).query(({ input }) => getPerformanceSegmentos(input)),
   }),
 
   // ─── Vendedores ─────────────────────────────────────────────────────────────

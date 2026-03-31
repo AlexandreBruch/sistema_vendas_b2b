@@ -31,7 +31,6 @@ import {
   Package,
   PanelLeft,
   ShoppingBag,
-  Tag,
   Upload,
   Users,
   TrendingUp,
@@ -54,7 +53,6 @@ const menuItems = [
       { icon: Users, label: "Por Vendedor", path: "/vendedores", color: "text-[oklch(0.72_0.22_310)]" },
       { icon: ShoppingBag, label: "Por Cliente", path: "/clientes", color: "text-[oklch(0.70_0.18_250)]" },
       { icon: Package, label: "Por Produto", path: "/produtos", color: "text-[oklch(0.78_0.18_55)]" },
-      { icon: Tag, label: "Por Segmento", path: "/segmentos", color: "text-[oklch(0.76_0.18_200)]" },
     ],
   },
   {
