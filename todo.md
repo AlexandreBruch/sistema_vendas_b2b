@@ -334,3 +334,7 @@
 - [x] Upload da logo Polpabrasil para CDN
 - [x] Substituir ícone/texto na sidebar pelo logotipo da empresa
 - [x] Remover fundo branco da logo e usar versão PNG transparente na sidebar
+
+## Tooltip e Cards por Tipo na Tela Por Vendedor
+- [x] Adicionar tooltip detalhado no gráfico Resultado Vendedores com Venda Firme, Forecast e Novo Projeto
+- [x] Criar cards de resumo por tipo (Venda Firme, Forecast, Novo Projeto) no topo da tela Por Vendedor

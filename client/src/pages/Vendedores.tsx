@@ -37,6 +37,7 @@ export default function Vendedores() {
   const [filtros, setFiltros] = useState<Filtros>({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });
   const [vendedorSelecionado, setVendedorSelecionado] = useState<string | null>(null);
   const [projetoFiltro, setProjetoFiltro] = useState<string | null>(null);
+  const [hoveredVendedor, setHoveredVendedor] = useState<string | null>(null);
 
   // Filtros combinados (globais + projeto selecionado)
   const filtrosCombinados: Filtros = projetoFiltro ? { ...filtros, projeto: projetoFiltro } : filtros;
@@ -72,6 +73,11 @@ export default function Vendedores() {
 
   const totalFaturamento = (performance ?? []).reduce((s, v) => s + Number(v.faturamento), 0);
 
+  // Totais por tipo de receita para os cards
+  const totalVendaFirme  = (performance ?? []).reduce((s, v) => s + Number(v.vendaFirme  ?? 0), 0);
+  const totalForecast    = (performance ?? []).reduce((s, v) => s + Number(v.forecast    ?? 0), 0);
+  const totalNovoProjeto2 = (performance ?? []).reduce((s, v) => s + Number(v.novoProjeto ?? 0), 0);
+
   // Totais Novo Projeto vs Recorrente
   const totalNovoProjeto = (performance ?? []).reduce((s, v) => s + Number(v.fatNovoProjeto ?? 0), 0);
   const totalRecorrente  = (performance ?? []).reduce((s, v) => s + Number(v.fatRecorrente  ?? 0), 0);
@@ -102,6 +108,51 @@ export default function Vendedores() {
       </div>
 
       <FiltrosGlobais filtros={filtros} onChange={(f) => { setFiltros(f); setProjetoFiltro(null); }} showTipoReceita={false} />
+
+      {/* Cards de resumo por tipo de receita */}
+      {!isLoading && (performance ?? []).length > 0 && (
+        <div className="grid grid-cols-3 gap-4">
+          {/* Venda Firme */}
+          <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${COR_VENDA_FIRME}22` }}>
+              <span className="w-3 h-3 rounded-sm" style={{ background: COR_VENDA_FIRME }} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: COR_VENDA_FIRME }}>Venda Firme</p>
+              <p className="text-base font-bold text-foreground truncate">{formatCurrency(totalVendaFirme)}</p>
+              <p className="text-[11px] text-muted-foreground">
+                {totalFaturamento > 0 ? ((totalVendaFirme / totalFaturamento) * 100).toFixed(1) : "0.0"}% do total
+              </p>
+            </div>
+          </div>
+          {/* Forecast */}
+          <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${COR_FORECAST}22` }}>
+              <span className="w-3 h-3 rounded-sm" style={{ background: COR_FORECAST }} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: COR_FORECAST }}>Forecast</p>
+              <p className="text-base font-bold text-foreground truncate">{formatCurrency(totalForecast)}</p>
+              <p className="text-[11px] text-muted-foreground">
+                {totalFaturamento > 0 ? ((totalForecast / totalFaturamento) * 100).toFixed(1) : "0.0"}% do total
+              </p>
+            </div>
+          </div>
+          {/* Novo Projeto */}
+          <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${COR_NOVO_PROJETO}22` }}>
+              <span className="w-3 h-3 rounded-sm" style={{ background: COR_NOVO_PROJETO }} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: COR_NOVO_PROJETO }}>Novo Projeto</p>
+              <p className="text-base font-bold text-foreground truncate">{formatCurrency(totalNovoProjeto2)}</p>
+              <p className="text-[11px] text-muted-foreground">
+                {totalFaturamento > 0 ? ((totalNovoProjeto2 / totalFaturamento) * 100).toFixed(1) : "0.0"}% do total
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Badge de filtro de projeto ativo */}
       {projetoFiltro && (
@@ -155,36 +206,86 @@ export default function Vendedores() {
                   const pctTotal = totalFaturamento > 0 ? (fat / totalFaturamento) * 100 : 0;
                   const isSelected = vendedorSelecionado === v.nomeVendedor;
                   return (
-                    <button
+                    <div
                       key={v.nomeVendedor}
-                      onClick={() => setVendedorSelecionado(isSelected ? null : v.nomeVendedor)}
-                      className={`w-full text-left px-4 py-3 hover:bg-accent/50 transition-colors ${isSelected ? "bg-accent border-l-2 border-primary" : ""}`}
+                      className="relative"
+                      onMouseEnter={() => setHoveredVendedor(v.nomeVendedor ?? null)}
+                      onMouseLeave={() => setHoveredVendedor(null)}
                     >
-                      <div className="flex items-center justify-between mb-1">
-                        <span className={`text-sm font-medium truncate ${isSelected ? "text-primary" : "text-foreground"}`}>
-                          {v.nomeVendedor?.replace(/^\d+ - /, "") ?? "-"}
-                        </span>
-                        {isSelected ? (
-                          <X className="w-4 h-4 text-muted-foreground shrink-0" />
-                        ) : (
-                          <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
-                        )}
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm font-semibold text-foreground">{formatCurrency(fat)}</span>
-                        <span className="text-xs text-muted-foreground">{formatNumber(v.clientes)} clientes</span>
-                      </div>
-                      {/* Barra segmentada por tipo de receita */}
-                      <div className="mt-1.5 h-2 bg-muted rounded-full overflow-hidden flex">
-                        <div className="h-full transition-all" style={{ width: `${pctVF}%`, background: COR_VENDA_FIRME }} />
-                        <div className="h-full transition-all" style={{ width: `${pctFC}%`, background: COR_FORECAST }} />
-                        <div className="h-full transition-all" style={{ width: `${pctNP}%`, background: COR_NOVO_PROJETO }} />
-                      </div>
-                      <div className="flex items-center gap-3 mt-1">
-                        <span className="text-xs text-muted-foreground">{pctTotal.toFixed(1)}% do total</span>
-                        <span className="text-xs text-muted-foreground">{formatKg(v.volume)}</span>
-                      </div>
-                    </button>
+                      <button
+                        onClick={() => setVendedorSelecionado(isSelected ? null : v.nomeVendedor)}
+                        className={`w-full text-left px-4 py-3 hover:bg-accent/50 transition-colors ${isSelected ? "bg-accent border-l-2 border-primary" : ""}`}
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <span className={`text-sm font-medium truncate ${isSelected ? "text-primary" : "text-foreground"}`}>
+                            {v.nomeVendedor?.replace(/^\d+ - /, "") ?? "-"}
+                          </span>
+                          {isSelected ? (
+                            <X className="w-4 h-4 text-muted-foreground shrink-0" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                          )}
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-sm font-semibold text-foreground">{formatCurrency(fat)}</span>
+                          <span className="text-xs text-muted-foreground">{formatNumber(v.clientes)} clientes</span>
+                        </div>
+                        {/* Barra segmentada por tipo de receita */}
+                        <div className="mt-1.5 h-2 bg-muted rounded-full overflow-hidden flex">
+                          <div className="h-full transition-all" style={{ width: `${pctVF}%`, background: COR_VENDA_FIRME }} />
+                          <div className="h-full transition-all" style={{ width: `${pctFC}%`, background: COR_FORECAST }} />
+                          <div className="h-full transition-all" style={{ width: `${pctNP}%`, background: COR_NOVO_PROJETO }} />
+                        </div>
+                        <div className="flex items-center gap-3 mt-1">
+                          <span className="text-xs text-muted-foreground">{pctTotal.toFixed(1)}% do total</span>
+                          <span className="text-xs text-muted-foreground">{formatKg(v.volume)}</span>
+                        </div>
+                      </button>
+                      {/* Tooltip detalhado ao hover */}
+                      {hoveredVendedor === v.nomeVendedor && (
+                        <div className="absolute left-full top-0 ml-2 z-50 w-56 rounded-xl border border-border bg-popover shadow-xl p-3 pointer-events-none">
+                          <p className="text-xs font-semibold text-foreground mb-2 truncate">
+                            {v.nomeVendedor?.replace(/^\d+ - /, "")}
+                          </p>
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5">
+                                <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: COR_VENDA_FIRME }} />
+                                <span className="text-[11px] text-muted-foreground">Venda Firme</span>
+                              </div>
+                              <div className="text-right">
+                                <span className="text-[11px] font-semibold text-foreground">{formatCurrency(vf)}</span>
+                                <span className="text-[10px] text-muted-foreground ml-1">({pctVF.toFixed(0)}%)</span>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5">
+                                <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: COR_FORECAST }} />
+                                <span className="text-[11px] text-muted-foreground">Forecast</span>
+                              </div>
+                              <div className="text-right">
+                                <span className="text-[11px] font-semibold text-foreground">{formatCurrency(fc)}</span>
+                                <span className="text-[10px] text-muted-foreground ml-1">({pctFC.toFixed(0)}%)</span>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5">
+                                <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: COR_NOVO_PROJETO }} />
+                                <span className="text-[11px] text-muted-foreground">Novo Projeto</span>
+                              </div>
+                              <div className="text-right">
+                                <span className="text-[11px] font-semibold text-foreground">{formatCurrency(np)}</span>
+                                <span className="text-[10px] text-muted-foreground ml-1">({pctNP.toFixed(0)}%)</span>
+                              </div>
+                            </div>
+                            <div className="border-t border-border pt-1.5 mt-1 flex justify-between">
+                              <span className="text-[11px] text-muted-foreground">Total</span>
+                              <span className="text-[11px] font-bold text-foreground">{formatCurrency(fat)}</span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>
