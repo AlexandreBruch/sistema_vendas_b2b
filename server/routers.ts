@@ -49,6 +49,7 @@ import {
   getChatHistory,
   saveChatMessage,
   clearChatHistory,
+  getSaudeCarteira,
 } from "./db";
 import { invokeLLM } from "./_core/llm";
 import { processarExcel } from "./excel-processor";
@@ -127,6 +128,7 @@ export const appRouter = router({
     lista: publicProcedure.input(filtrosSchema).query(({ input }) => getListaClientes(input)),
     historico: publicProcedure.input(z.object({ codParc: z.number() })).query(({ input }) => getHistoricoCliente(input.codParc)),
     mix: publicProcedure.input(z.object({ codParc: z.number() })).query(({ input }) => getMixCliente(input.codParc)),
+    saudeCarteira: publicProcedure.input(filtrosSchema).query(({ input }) => getSaudeCarteira(input)),
   }),
 
   // ─── Produtos ───────────────────────────────────────────────────────────────

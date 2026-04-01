@@ -314,3 +314,11 @@
 ## Correção Filtro Projetos no Orçamento
 - [x] Verificar valores distintos de projeto (fato_vendas: 'Novo Projeto','Recorrente' vs orcamento: 'NOVOS PROJETOS','RECORRENTES')
 - [x] Corrigir mapeamento/normalização dos valores de projeto no buildOrcamentoWhere via PROJETO_ORC_MAP
+
+## Score de Saúde da Carteira
+- [x] Criar endpoint clientes.saudeCarteira retornando: novos clientes, ativos (≤6m), em risco (6-12m), inativos (>12m)
+- [x] Calcular "novos clientes" como clientes que compraram no período filtrado mas NÃO compraram no período anterior equivalente
+- [x] Calcular última compra de cada cliente para classificar Ativo/Em Risco/Inativo com base na data de referência (fim do período filtrado)
+- [x] Criar bloco visual ScoreSaudeCarteira na tela Por Cliente com cards de cada categoria e barra de progresso
+- [x] Exibir lista de clientes por categoria ao clicar em cada card (drill-down)
+- [x] Score geral da carteira (0-100) baseado no mix de ativos/em risco/inativos

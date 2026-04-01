@@ -202,6 +202,25 @@ describe("Insights", () => {
   });
 });
 
+describe("Score de Saúde da Carteira", () => {
+  it("retorna score e categorias de clientes", async () => {
+    const caller = appRouter.createCaller(createCtx());
+    const result = await caller.clientes.saudeCarteira({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });
+    expect(result).not.toBeNull();
+    if (result) {
+      expect(result).toHaveProperty("score");
+      expect(result).toHaveProperty("total");
+      expect(result).toHaveProperty("novos");
+      expect(result).toHaveProperty("ativos");
+      expect(result).toHaveProperty("emRisco");
+      expect(result).toHaveProperty("inativos");
+      expect(result.score).toBeGreaterThanOrEqual(0);
+      expect(result.score).toBeLessThanOrEqual(100);
+      expect(result.total).toBeGreaterThanOrEqual(0);
+    }
+  });
+});
+
 describe("auth.logout", () => {
   it("limpa o cookie de sessão e retorna sucesso", async () => {
     const clearedCookies: Array<{ name: string; options: Record<string, unknown> }> = [];

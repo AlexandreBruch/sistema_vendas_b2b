@@ -7,10 +7,176 @@ import { Input } from "@/components/ui/input";
 import FiltrosGlobais, { Filtros } from "@/components/FiltrosGlobais";
 import { formatCurrency, formatKg, formatNumber, formatMes, getStatusCliente } from "@/lib/utils";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
-import { Search, ShoppingBag, X } from "lucide-react";
+import { Search, ShoppingBag, X, TrendingUp, AlertTriangle, UserX, UserPlus, Activity } from "lucide-react";
 
 // Verde=Venda Firme, Amarelo=Forecast, Azul=Novo Projeto, Vermelho=Devoluções
 const COLORS = ["oklch(0.65 0.20 145)", "oklch(0.82 0.18 85)", "oklch(0.62 0.18 250)", "oklch(0.65 0.22 25)"];
+
+// ─── Score de Saúde da Carteira ──────────────────────────────────────────────
+
+type CategoriaCliente = "novos" | "ativos" | "emRisco" | "inativos" | null;
+
+function ScoreSaudeCarteira({ filtros }: { filtros: Filtros }) {
+  const [categoriaAberta, setCategoriaAberta] = useState<CategoriaCliente>(null);
+  const { data: saude, isLoading } = trpc.clientes.saudeCarteira.useQuery(filtros);
+
+  if (isLoading) {
+    return (
+      <Card>
+        <CardContent className="p-5 text-center text-muted-foreground text-sm">Calculando score da carteira...</CardContent>
+      </Card>
+    );
+  }
+  if (!saude) return null;
+
+  const score = saude.score;
+  // Cor do score: verde ≥70, amarelo ≥40, vermelho <40
+  const scoreColor =
+    score >= 70 ? "text-emerald-400" : score >= 40 ? "text-yellow-400" : "text-red-400";
+  const scoreBg =
+    score >= 70 ? "oklch(0.55 0.18 145)" : score >= 40 ? "oklch(0.75 0.18 85)" : "oklch(0.55 0.22 25)";
+
+  const categorias = [
+    {
+      key: "novos" as CategoriaCliente,
+      label: "Novos Clientes",
+      sublabel: "Compraram agora, não compravam antes",
+      count: saude.novos.count,
+      clientes: saude.novos.clientes,
+      icon: UserPlus,
+      color: "text-blue-400",
+      bgColor: "bg-blue-500/10 border-blue-500/20",
+      barColor: "oklch(0.62 0.18 250)",
+    },
+    {
+      key: "ativos" as CategoriaCliente,
+      label: "Ativos",
+      sublabel: "Última compra ≤ 6 meses",
+      count: saude.ativos.count,
+      clientes: saude.ativos.clientes,
+      icon: TrendingUp,
+      color: "text-emerald-400",
+      bgColor: "bg-emerald-500/10 border-emerald-500/20",
+      barColor: "oklch(0.65 0.20 145)",
+    },
+    {
+      key: "emRisco" as CategoriaCliente,
+      label: "Em Risco",
+      sublabel: "Última compra entre 6–12 meses",
+      count: saude.emRisco.count,
+      clientes: saude.emRisco.clientes,
+      icon: AlertTriangle,
+      color: "text-yellow-400",
+      bgColor: "bg-yellow-500/10 border-yellow-500/20",
+      barColor: "oklch(0.82 0.18 85)",
+    },
+    {
+      key: "inativos" as CategoriaCliente,
+      label: "Inativos",
+      sublabel: "Última compra > 12 meses",
+      count: saude.inativos.count,
+      clientes: saude.inativos.clientes,
+      icon: UserX,
+      color: "text-red-400",
+      bgColor: "bg-red-500/10 border-red-500/20",
+      barColor: "oklch(0.55 0.22 25)",
+    },
+  ];
+
+  const categoriaAtual = categorias.find((c) => c.key === categoriaAberta);
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-base font-semibold flex items-center gap-2">
+            <Activity className="w-4 h-4 text-primary" />
+            Score de Saúde da Carteira
+          </CardTitle>
+          {/* Score geral */}
+          <div className="flex items-center gap-3">
+            <div className="text-right">
+              <p className="text-xs text-muted-foreground">Score Geral</p>
+              <p className={`text-2xl font-bold ${scoreColor}`}>{score}<span className="text-sm font-normal text-muted-foreground">/100</span></p>
+            </div>
+            {/* Barra de score */}
+            <div className="w-32 h-3 bg-muted rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-700"
+                style={{ width: `${score}%`, background: scoreBg }}
+              />
+            </div>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground mt-1">
+          {saude.total} clientes analisados · Novos e Ativos contribuem 100%, Em Risco 50%, Inativos 0%
+        </p>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Cards de categoria */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {categorias.map((cat) => {
+            const Icon = cat.icon;
+            const pct = saude.total > 0 ? Math.round((cat.count / saude.total) * 100) : 0;
+            const isOpen = categoriaAberta === cat.key;
+            return (
+              <button
+                key={cat.key}
+                onClick={() => setCategoriaAberta(isOpen ? null : cat.key)}
+                className={`text-left p-3 rounded-lg border transition-all ${cat.bgColor} ${isOpen ? "ring-2 ring-primary/50" : "hover:opacity-80"}`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <Icon className={`w-4 h-4 ${cat.color}`} />
+                  <span className={`text-xs font-medium ${cat.color}`}>{pct}%</span>
+                </div>
+                <p className="text-xl font-bold text-foreground">{cat.count}</p>
+                <p className="text-xs font-medium text-foreground mt-0.5">{cat.label}</p>
+                <p className="text-xs text-muted-foreground mt-0.5 leading-tight">{cat.sublabel}</p>
+                {/* Mini barra proporcional */}
+                <div className="mt-2 h-1 bg-muted/50 rounded-full overflow-hidden">
+                  <div
+                    className="h-full rounded-full"
+                    style={{ width: `${pct}%`, background: cat.barColor }}
+                  />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Drill-down: lista de clientes da categoria */}
+        {categoriaAtual && (
+          <div className="border rounded-lg overflow-hidden">
+            <div className={`px-4 py-2 flex items-center justify-between ${categoriaAtual.bgColor}`}>
+              <span className={`text-sm font-semibold ${categoriaAtual.color}`}>
+                {categoriaAtual.label} — {categoriaAtual.count} clientes
+              </span>
+              <button onClick={() => setCategoriaAberta(null)} className="text-muted-foreground hover:text-foreground">
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="max-h-48 overflow-y-auto divide-y divide-border">
+              {categoriaAtual.clientes.length === 0 ? (
+                <p className="p-4 text-sm text-muted-foreground text-center">Nenhum cliente nesta categoria</p>
+              ) : (
+                categoriaAtual.clientes.map((c, i) => (
+                  <div key={c.codParc ?? i} className="flex items-center justify-between px-4 py-2 hover:bg-accent/30">
+                    <span className="text-sm text-foreground">{c.razaoSocial ?? `Cliente ${c.codParc}`}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {c.ultimaCompra ? new Date(c.ultimaCompra).toLocaleDateString("pt-BR", { month: "short", year: "numeric" }) : "—"}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// ─── Página Principal ─────────────────────────────────────────────────────────
 
 export default function Clientes() {
   const search = useSearch();
@@ -29,6 +195,7 @@ export default function Clientes() {
       if (c) setClienteSelecionado({ codParc: c.codParc!, nome: c.razaoSocial ?? "" });
     }
   }, [search, clientes]);
+
   const { data: historico } = trpc.clientes.historico.useQuery(
     { codParc: clienteSelecionado?.codParc ?? 0 },
     { enabled: !!clienteSelecionado }
@@ -56,6 +223,9 @@ export default function Clientes() {
       </div>
 
       <FiltrosGlobais filtros={filtros} onChange={setFiltros} showTipoReceita={false} />
+
+      {/* Score de Saúde da Carteira */}
+      <ScoreSaudeCarteira filtros={filtros} />
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Lista de Clientes */}

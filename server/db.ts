@@ -896,3 +896,123 @@ export async function clearChatHistory(sessionId: string) {
   await db.delete(chatMessages).where(eq(chatMessages.sessionId, sessionId));
   return { success: true };
 }
+
+// ─── Score de Saúde da Carteira ───────────────────────────────────────────────
+
+/**
+ * Retorna o score de saúde da carteira de clientes:
+ * - novosClientes: compraram no período filtrado mas NÃO compraram no período anterior equivalente
+ * - ativos: última compra ≤ 6 meses antes do fim do período
+ * - emRisco: última compra entre 6 e 12 meses antes do fim do período
+ * - inativos: última compra > 12 meses antes do fim do período
+ * - score: 0–100 baseado no mix (ativos=100%, em risco=50%, inativos=0%)
+ */
+export async function getSaudeCarteira(f: FiltrosGlobais) {
+  const db = await getDb();
+  if (!db) return null;
+
+  // Data de referência = fim do período filtrado (ou hoje)
+  const dataFimRef = f.dataFim ?? new Date().toISOString().slice(0, 10);
+  // Duração do período em dias para calcular o período anterior equivalente
+  const dataInicioRef = f.dataInicio ?? "2000-01-01";
+
+  const where = buildWhere(f);
+
+  // 1. Última compra de cada cliente em TODA a base (sem filtro de período)
+  const ultimaCompraRows = await db
+    .select({
+      codParc: fatoVendas.codParc,
+      razaoSocial: dimCliente.razaoSocial,
+      ultimaCompra: sql<string>`MAX(${fatoVendas.dtPrevEntregaEmbarque})`,
+    })
+    .from(fatoVendas)
+    .leftJoin(dimCliente, eq(fatoVendas.codParc, dimCliente.codParc))
+    .where(
+      (() => {
+        // Aplica filtros exceto datas — queremos a última compra de todos os clientes
+        // que aparecem no período filtrado
+        const conds: any[] = [];
+        const mercados = f.mercados?.length ? f.mercados : (f.mercado ? [f.mercado] : []);
+        const vendedores = f.vendedores?.length ? f.vendedores : (f.vendedor ? [f.vendedor] : []);
+        const projetos = f.projetos?.length ? f.projetos : (f.projeto ? [f.projeto] : []);
+        const grupos = f.gruposProduto?.length ? f.gruposProduto : (f.grupoProduto ? [f.grupoProduto] : []);
+        const tipos = f.tiposReceita?.length ? f.tiposReceita : (f.tipoReceita ? [f.tipoReceita] : []);
+        if (mercados.length === 1) conds.push(eq(fatoVendas.mercadoVendas, mercados[0]));
+        else if (mercados.length > 1) conds.push(inArray(fatoVendas.mercadoVendas, mercados));
+        if (vendedores.length === 1) conds.push(eq(fatoVendas.nomeVendedor, vendedores[0]));
+        else if (vendedores.length > 1) conds.push(inArray(fatoVendas.nomeVendedor, vendedores));
+        if (projetos.length === 1) conds.push(eq(fatoVendas.projeto, projetos[0]));
+        else if (projetos.length > 1) conds.push(inArray(fatoVendas.projeto, projetos));
+        if (grupos.length === 1) conds.push(eq(fatoVendas.grupoProduto, grupos[0]));
+        else if (grupos.length > 1) conds.push(inArray(fatoVendas.grupoProduto, grupos));
+        if (tipos.length === 1) conds.push(eq(fatoVendas.tipoReceita, tipos[0] as any));
+        else if (tipos.length > 1) conds.push(inArray(fatoVendas.tipoReceita, tipos as any[]));
+        if (f.codParc) conds.push(eq(fatoVendas.codParc, f.codParc));
+        return conds.length > 0 ? and(...conds) : undefined;
+      })()
+    )
+    .groupBy(fatoVendas.codParc, dimCliente.razaoSocial);
+
+  // 2. Clientes que compraram NO período filtrado
+  const clientesPeriodoRows = await db
+    .selectDistinct({ codParc: fatoVendas.codParc })
+    .from(fatoVendas)
+    .where(where);
+  const clientesPeriodo = new Set(clientesPeriodoRows.map((r) => r.codParc));
+
+  // 3. Clientes que compraram NO PERÍODO ANTERIOR equivalente
+  // Calcula duração do período e desloca para trás
+  const msInicio = new Date(dataInicioRef).getTime();
+  const msFim = new Date(dataFimRef).getTime();
+  const durMs = msFim - msInicio;
+  const antFim = new Date(msInicio - 1).toISOString().slice(0, 10);
+  const antInicio = new Date(msInicio - durMs).toISOString().slice(0, 10);
+
+  const filtroAnt: FiltrosGlobais = { ...f, dataInicio: antInicio, dataFim: antFim };
+  const whereAnt = buildWhere(filtroAnt);
+  const clientesAntRows = await db
+    .selectDistinct({ codParc: fatoVendas.codParc })
+    .from(fatoVendas)
+    .where(whereAnt);
+  const clientesAnt = new Set(clientesAntRows.map((r) => r.codParc));
+
+  // 4. Classifica cada cliente que aparece no período
+  const dataRef = new Date(dataFimRef);
+  const ms6m  = 6  * 30 * 24 * 60 * 60 * 1000;
+  const ms12m = 12 * 30 * 24 * 60 * 60 * 1000;
+
+  const ativos:    { codParc: number | null; razaoSocial: string | null; ultimaCompra: string }[] = [];
+  const emRisco:   { codParc: number | null; razaoSocial: string | null; ultimaCompra: string }[] = [];
+  const inativos:  { codParc: number | null; razaoSocial: string | null; ultimaCompra: string }[] = [];
+  const novos:     { codParc: number | null; razaoSocial: string | null; ultimaCompra: string }[] = [];
+
+  for (const row of ultimaCompraRows) {
+    if (!clientesPeriodo.has(row.codParc)) continue; // só clientes do período
+    const isNovo = !clientesAnt.has(row.codParc);
+    const diffMs = dataRef.getTime() - new Date(row.ultimaCompra).getTime();
+    const entry = { codParc: row.codParc, razaoSocial: row.razaoSocial, ultimaCompra: row.ultimaCompra };
+    if (isNovo) {
+      novos.push(entry);
+    } else if (diffMs <= ms6m) {
+      ativos.push(entry);
+    } else if (diffMs <= ms12m) {
+      emRisco.push(entry);
+    } else {
+      inativos.push(entry);
+    }
+  }
+
+  const total = ativos.length + emRisco.length + inativos.length + novos.length;
+  const score = total > 0
+    ? Math.round(((ativos.length + novos.length) * 100 + emRisco.length * 50) / total)
+    : 0;
+
+  return {
+    score,
+    total,
+    novos:    { count: novos.length,   clientes: novos.slice(0, 50) },
+    ativos:   { count: ativos.length,  clientes: ativos.slice(0, 50) },
+    emRisco:  { count: emRisco.length, clientes: emRisco.slice(0, 50) },
+    inativos: { count: inativos.length, clientes: inativos.slice(0, 50) },
+  };
+}
