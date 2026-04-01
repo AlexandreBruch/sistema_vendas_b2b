@@ -102,10 +102,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="flex flex-col items-center gap-8 p-8 max-w-md w-full">
           <div className="flex flex-col items-center gap-4">
             {/* Logo */}
-            <div className="w-16 h-16 rounded-2xl icon-green flex items-center justify-center mb-2">
-              <TrendingUp className="w-8 h-8" />
-            </div>
-            <h1 className="text-2xl font-bold text-foreground tracking-tight">Vendas B2B</h1>
+            <img
+              src="https://d2xsxph8kpxj0f.cloudfront.net/310519663130903600/gKxsHpTv9xrwK6mgKtgnQs/polpabrasil-logo_0f25e5ef.jpeg"
+              alt="Polpabrasil"
+              className="h-14 w-auto object-contain mb-2"
+            />
             <p className="text-sm text-muted-foreground text-center max-w-sm">
               Plataforma de análise comercial e inteligência de vendas. Faça login para continuar.
             </p>
@@ -193,14 +194,12 @@ function DashboardLayoutContent({
                 <PanelLeft className="h-4 w-4 text-sidebar-foreground/50" />
               </button>
               {!isCollapsed && (
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-xl icon-green flex items-center justify-center shrink-0">
-                    <TrendingUp className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-bold text-sm text-sidebar-foreground truncate leading-tight">Vendas B2B</p>
-                    <p className="text-[11px] text-sidebar-foreground/40 truncate">Gestão Comercial</p>
-                  </div>
+                <div className="flex items-center min-w-0">
+                  <img
+                    src="https://d2xsxph8kpxj0f.cloudfront.net/310519663130903600/gKxsHpTv9xrwK6mgKtgnQs/polpabrasil-logo_0f25e5ef.jpeg"
+                    alt="Polpabrasil"
+                    className="h-8 w-auto object-contain"
+                  />
                 </div>
               )}
             </div>

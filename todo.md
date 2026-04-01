@@ -329,3 +329,7 @@
 - [x] Exibir histórico mensal consolidado no painel direito quando nenhum cliente selecionado
 - [x] Exibir top produtos global no painel direito quando nenhum cliente selecionado
 - [x] Ao selecionar cliente, substituir visão global pela visão individual do cliente
+
+## Logo da Empresa
+- [x] Upload da logo Polpabrasil para CDN
+- [x] Substituir ícone/texto na sidebar pelo logotipo da empresa
