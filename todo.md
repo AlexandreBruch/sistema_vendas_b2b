@@ -322,3 +322,10 @@
 - [x] Criar bloco visual ScoreSaudeCarteira na tela Por Cliente com cards de cada categoria e barra de progresso
 - [x] Exibir lista de clientes por categoria ao clicar em cada card (drill-down)
 - [x] Score geral da carteira (0-100) baseado no mix de ativos/em risco/inativos
+
+## Painel Direito Global na Tela Por Cliente
+- [x] Reutilizar endpoints existentes (dashboard.kpis, vendedores.evolucaoConsolidada, produtos.performance) para visão global
+- [x] Exibir KPIs globais (faturamento, volume, clientes ativos) no painel direito quando nenhum cliente selecionado
+- [x] Exibir histórico mensal consolidado no painel direito quando nenhum cliente selecionado
+- [x] Exibir top produtos global no painel direito quando nenhum cliente selecionado
+- [x] Ao selecionar cliente, substituir visão global pela visão individual do cliente

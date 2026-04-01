@@ -205,11 +205,22 @@ export default function Clientes() {
     { enabled: !!clienteSelecionado }
   );
 
+  // Visão global (sem cliente selecionado)
+  const { data: kpisGlobais } = trpc.dashboard.kpis.useQuery(filtros, { enabled: !clienteSelecionado });
+  const { data: historicoGlobal } = trpc.vendedores.evolucaoConsolidada.useQuery(filtros, { enabled: !clienteSelecionado });
+  const { data: mixGlobal } = trpc.produtos.performance.useQuery(filtros, { enabled: !clienteSelecionado });
+
   const clientesFiltrados = (clientes ?? []).filter((c) =>
     !busca || (c.razaoSocial ?? "").toLowerCase().includes(busca.toLowerCase())
   );
 
   const historicoFormatado = (historico ?? []).map((h) => ({
+    mesLabel: formatMes(h.mes ?? ""),
+    faturamento: Number(h.faturamento),
+    volume: Number(h.volume),
+  }));
+
+  const historicoGlobalFormatado = (historicoGlobal ?? []).map((h) => ({
     mesLabel: formatMes(h.mes ?? ""),
     faturamento: Number(h.faturamento),
     volume: Number(h.volume),
@@ -286,12 +297,88 @@ export default function Clientes() {
         {/* Detalhes do cliente */}
         <div className="lg:col-span-3 space-y-4">
           {!clienteSelecionado ? (
-            <Card className="border-dashed h-full flex items-center justify-center">
-              <CardContent className="text-center py-16">
-                <ShoppingBag className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
-                <p className="text-muted-foreground text-sm">Selecione um cliente para ver o detalhamento</p>
-              </CardContent>
-            </Card>
+            <>
+              {/* KPIs Globais */}
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <ShoppingBag className="w-4 h-4 text-primary" />
+                    <span className="text-sm font-semibold text-foreground">Visão Consolidada da Carteira</span>
+                    <span className="text-xs text-muted-foreground ml-1">— clique em um cliente para ver o detalhamento</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-4">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Faturamento Total</p>
+                      <p className="font-semibold text-foreground">{formatCurrency(kpisGlobais?.faturamentoTotal)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Volume Total</p>
+                      <p className="font-semibold text-foreground">{formatKg(kpisGlobais?.volumeTotal)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Clientes Ativos</p>
+                      <p className="font-semibold text-foreground">{formatNumber(kpisGlobais?.clientesAtivos)}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Histórico Global */}
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-semibold">Evolução Mensal Consolidada</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {historicoGlobalFormatado.length === 0 ? (
+                    <div className="h-40 flex items-center justify-center text-muted-foreground text-sm">Carregando...</div>
+                  ) : (
+                    <ResponsiveContainer width="100%" height={160}>
+                      <BarChart data={historicoGlobalFormatado} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
+                        <XAxis dataKey="mesLabel" tick={{ fontSize: 10 }} />
+                        <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
+                        <Tooltip formatter={(v: any) => formatCurrency(v)} />
+                        <Bar dataKey="faturamento" name="Faturamento" fill={COLORS[0]} radius={[3, 3, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Mix Global de Produtos */}
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-semibold">Top Produtos (Carteira Completa)</CardTitle>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b bg-muted/30">
+                          <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground">Produto</th>
+                          <th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground">Grupo</th>
+                          <th className="text-right px-4 py-2 text-xs font-medium text-muted-foreground">Faturamento</th>
+                          <th className="text-right px-4 py-2 text-xs font-medium text-muted-foreground">Volume</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border">
+                        {(mixGlobal ?? []).slice(0, 8).map((m) => (
+                          <tr key={m.codProduto} className="hover:bg-accent/30">
+                            <td className="px-4 py-2 font-medium text-foreground max-w-[180px] truncate text-xs">{m.nomeProduto ?? "-"}</td>
+                            <td className="px-4 py-2 text-muted-foreground text-xs">{m.grupoProduto ?? "-"}</td>
+                            <td className="px-4 py-2 text-right text-xs">{formatCurrency(m.faturamento)}</td>
+                            <td className="px-4 py-2 text-right text-xs text-muted-foreground">{formatKg(m.volume)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    {(mixGlobal ?? []).length === 0 && (
+                      <div className="p-6 text-center text-muted-foreground text-sm">Sem produtos</div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            </>
           ) : (
             <>
               {/* Header do cliente */}
