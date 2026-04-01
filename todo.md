@@ -310,3 +310,7 @@
 - [x] Mapear coluna PROJETO do orçamento para o filtro de projetos dos filtros globais
 - [x] Passar filtrosCombinados para as queries orcamentoKpis e orcamentoMensal no Dashboard
 - [x] Card de Orçamento reage a todos os filtros globais (projeto, grupo, mercado, período)
+
+## Correção Filtro Projetos no Orçamento
+- [x] Verificar valores distintos de projeto (fato_vendas: 'Novo Projeto','Recorrente' vs orcamento: 'NOVOS PROJETOS','RECORRENTES')
+- [x] Corrigir mapeamento/normalização dos valores de projeto no buildOrcamentoWhere via PROJETO_ORC_MAP

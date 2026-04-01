@@ -144,10 +144,29 @@ export async function getKpisGlobais(f: FiltrosGlobais) {
 
 // ─── Orçamento 2026 ──────────────────────────────────────────────────────────
 
+/**
+ * Mapeamento de normalização: valores de projeto em fato_vendas → equivalentes em orcamento_2026.
+ * fato_vendas: 'Novo Projeto', 'Recorrente', 'Teste Industrial'
+ * orcamento_2026: 'NOVOS PROJETOS', 'RECORRENTES'
+ */
+const PROJETO_ORC_MAP: Record<string, string> = {
+  'Novo Projeto':    'NOVOS PROJETOS',
+  'novo projeto':    'NOVOS PROJETOS',
+  'NOVO PROJETO':    'NOVOS PROJETOS',
+  'Recorrente':      'RECORRENTES',
+  'recorrente':      'RECORRENTES',
+  'RECORRENTE':      'RECORRENTES',
+  // já no formato do orçamento (passagem direta)
+  'NOVOS PROJETOS':  'NOVOS PROJETOS',
+  'RECORRENTES':     'RECORRENTES',
+};
+
 /** Constrói condições WHERE para a tabela orcamento_2026 a partir dos filtros globais. */
 function buildOrcamentoWhere(f: FiltrosGlobais) {
   const conds: any[] = [];
-  const projetos = f.projetos?.length ? f.projetos : (f.projeto ? [f.projeto] : []);
+  const projetosRaw = f.projetos?.length ? f.projetos : (f.projeto ? [f.projeto] : []);
+  // Normaliza os valores de projeto para o formato usado em orcamento_2026
+  const projetos = Array.from(new Set(projetosRaw.map((p) => PROJETO_ORC_MAP[p] ?? p)));
   const grupos   = f.gruposProduto?.length ? f.gruposProduto : (f.grupoProduto ? [f.grupoProduto] : []);
   const mercados = f.mercados?.length ? f.mercados : (f.mercado ? [f.mercado] : []);
   if (projetos.length === 1) conds.push(eq(orcamento2026.projeto, projetos[0]));
