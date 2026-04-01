@@ -118,6 +118,41 @@ export const fatoVendas = mysqlTable(
   ]
 );
 
+// ─── Orçamento 2026 ──────────────────────────────────────────────────────────
+export const orcamento2026 = mysqlTable(
+  "orcamento_2026",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    // Dimensões
+    grupoProduto: varchar("grupo_produto", { length: 100 }),
+    mercadoVendas: varchar("mercado_vendas", { length: 100 }),
+    codParc: int("cod_parc"),
+    razaoSocial: varchar("razao_social", { length: 255 }),
+    codProduto: bigint("cod_produto", { mode: "number" }),
+    nomeProduto: varchar("nome_produto", { length: 255 }),
+    codTop: int("cod_top"),
+    top: varchar("top", { length: 150 }),
+    projeto: varchar("projeto", { length: 100 }),
+    // Data
+    dtPrevEntregaEmbarque: date("dt_prev_entrega_embarque"),
+    // Quantidades e valores
+    qtdNegociada: decimal("qtd_negociada", { precision: 15, scale: 3 }),
+    qtdPendente: decimal("qtd_pendente", { precision: 15, scale: 3 }),
+    qtdPendenteKg: decimal("qtd_pendente_kg", { precision: 15, scale: 3 }),
+    valorPendente: decimal("valor_pendente", { precision: 15, scale: 2 }),
+    uf: varchar("uf", { length: 2 }),
+    cidade: varchar("cidade", { length: 100 }),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (t) => [
+    index("idx_orc_dt_prev").on(t.dtPrevEntregaEmbarque),
+    index("idx_orc_cod_parc").on(t.codParc),
+    index("idx_orc_cod_produto").on(t.codProduto),
+  ]
+);
+
+export type Orcamento2026 = typeof orcamento2026.$inferSelect;
+
 // ─── Uploads ─────────────────────────────────────────────────────────────────
 export const uploads = mysqlTable("uploads", {
   id: int("id").autoincrement().primaryKey(),

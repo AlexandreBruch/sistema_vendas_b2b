@@ -9,6 +9,8 @@ import {
   getEvolucaoMensal,
   getEvolucaoMensalAnoAnterior,
   getKpisAnoAnterior,
+  getOrcamentoKpis,
+  getOrcamentoMensal,
   getKpisPorTipoReceita,
   getPerformanceVendedores,
   getEvolucaoVendedor,
@@ -92,6 +94,8 @@ export const appRouter = router({
     evolucaoMensal: publicProcedure.input(filtrosSchema).query(({ input }) => getEvolucaoMensal(input)),
     evolucaoMensalAnoAnterior: publicProcedure.input(filtrosSchema).query(({ input }) => getEvolucaoMensalAnoAnterior(input)),
     kpisAnoAnterior: publicProcedure.input(filtrosSchema).query(({ input }) => getKpisAnoAnterior(input)),
+    orcamentoKpis: publicProcedure.query(() => getOrcamentoKpis()),
+    orcamentoMensal: publicProcedure.input(z.object({ dataInicio: z.string().optional(), dataFim: z.string().optional() }).optional()).query(({ input }) => getOrcamentoMensal(input ?? {})),
     kpisPorTipo: publicProcedure.input(filtrosSchema).query(({ input }) => getKpisPorTipoReceita(input)),
     totalVendas: publicProcedure.query(() => getTotalVendas()),
     drillDown: publicProcedure

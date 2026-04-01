@@ -23,6 +23,7 @@ const COLOR_VENDA_FIRME  = "oklch(0.65 0.20 145)";   // verde
 const COLOR_FORECAST     = "oklch(0.82 0.18 85)";    // amarelo
 const COLOR_NOVO_PROJETO = "oklch(0.62 0.18 250)";   // azul
 const COLOR_DEVOLUCAO    = "oklch(0.65 0.22 25)";    // vermelho
+const COLOR_ORCAMENTO    = "oklch(0.78 0.18 55)";    // laranja/dourado — orçamento
 
 const CHART_COLORS = [
   COLOR_VENDA_FIRME,
@@ -426,6 +427,18 @@ export default function Dashboard() {
   const { data: clientesTopData } = trpc.dashboard.clientesTop.useQuery(filtrosCombinados);
   const { data: evolucaoAnt } = trpc.dashboard.evolucaoMensalAnoAnterior.useQuery(filtrosCombinados);
   const { data: kpisAnt } = trpc.dashboard.kpisAnoAnterior.useQuery(filtrosCombinados);
+  const { data: orcamentoKpis } = trpc.dashboard.orcamentoKpis.useQuery();
+  const { data: orcamentoMensal } = trpc.dashboard.orcamentoMensal.useQuery(
+    filtros.dataInicio || filtros.dataFim
+      ? { dataInicio: filtros.dataInicio, dataFim: filtros.dataFim }
+      : undefined
+  );
+
+  // Mapa do orçamento: mes (YYYY-MM) → { fatOrc, volOrc }
+  const orcMap = new Map<string, { fatOrc: number; volOrc: number }>();
+  (orcamentoMensal ?? []).forEach((r) => {
+    orcMap.set(r.mes ?? "", { fatOrc: Number(r.faturamento), volOrc: Number(r.volume) });
+  });
 
   // Mapa do ano anterior: mesAlinhado (YYYY-MM do ano atual) → { fatAnt, volAnt }
   const antMap = new Map<string, { fatAnt: number; volAnt: number }>();
@@ -450,6 +463,8 @@ export default function Dashboard() {
       total: vf + fc + np,
       fatAnt: ant?.fatAnt ?? null,
       volAnt: ant?.volAnt ?? null,
+      fatOrc: orcMap.get(e.mes ?? "")?.fatOrc ?? null,
+      volOrc: orcMap.get(e.mes ?? "")?.volOrc ?? null,
     };
   });
 
@@ -580,6 +595,44 @@ export default function Dashboard() {
         </Card>
       )}
 
+      {/* Card de Orçamento 2026 */}
+      {orcamentoKpis && (
+        <Card className="border border-[oklch(0.55_0.18_55_/_0.35)] bg-[oklch(0.55_0.18_55_/_0.06)] card-hover">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${COLOR_ORCAMENTO}22` }}>
+                <TrendingUp className="w-4 h-4" style={{ color: COLOR_ORCAMENTO }} />
+              </div>
+              <div className="flex-1">
+                <p className="text-[11px] font-semibold uppercase tracking-widest" style={{ color: COLOR_ORCAMENTO }}>Orçamento 2026</p>
+                <div className="flex flex-wrap gap-6 mt-0.5 items-end">
+                  <div>
+                    <span className="text-lg font-bold text-foreground">{formatCurrency(orcamentoKpis.faturamentoTotal)}</span>
+                    <span className="text-xs text-muted-foreground ml-1">faturamento</span>
+                  </div>
+                  <div>
+                    <span className="text-base font-semibold text-foreground">{formatKg(orcamentoKpis.volumeTotal)}</span>
+                    <span className="text-xs text-muted-foreground ml-1">volume</span>
+                  </div>
+                  <div>
+                    <span className="text-sm text-muted-foreground">{formatNumber(orcamentoKpis.clientesUnicos)} clientes</span>
+                    <span className="mx-2 text-muted-foreground/30">·</span>
+                    <span className="text-sm text-muted-foreground">{formatNumber(orcamentoKpis.produtosUnicos)} produtos</span>
+                  </div>
+                </div>
+              </div>
+              <div className="hidden sm:flex flex-col items-end gap-1">
+                <span className="text-[10px] text-muted-foreground">Linha pontilhada nos gráficos</span>
+                <div className="flex items-center gap-1">
+                  <div className="w-8 border-t-2 border-dashed" style={{ borderColor: COLOR_ORCAMENTO }} />
+                  <span className="text-[10px]" style={{ color: COLOR_ORCAMENTO }}>Orçamento</span>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Camadas de Receita — clique no card filtra gráficos, link Detalhar abre modal */}
       {tipoReceitaFiltro && (
         <div className="flex items-center gap-2 text-xs">
@@ -676,6 +729,18 @@ export default function Dashboard() {
                       strokeDasharray="5 4"
                       dot={false}
                       activeDot={{ r: 4, fill: "oklch(0.75 0.012 265)" }}
+                      connectNulls
+                    />
+                  )}
+                  {orcamentoMensal && orcamentoMensal.length > 0 && (
+                    <Line
+                      dataKey="fatOrc"
+                      name="Orçamento"
+                      stroke={COLOR_ORCAMENTO}
+                      strokeWidth={2}
+                      strokeDasharray="6 3"
+                      dot={false}
+                      activeDot={{ r: 4, fill: COLOR_ORCAMENTO }}
                       connectNulls
                     />
                   )}
@@ -781,6 +846,18 @@ export default function Dashboard() {
                       strokeDasharray="5 4"
                       dot={false}
                       activeDot={{ r: 4, fill: "oklch(0.75 0.012 265)" }}
+                      connectNulls
+                    />
+                  )}
+                  {orcamentoMensal && orcamentoMensal.length > 0 && (
+                    <Line
+                      dataKey="volOrc"
+                      name="Orçamento"
+                      stroke={COLOR_ORCAMENTO}
+                      strokeWidth={2}
+                      strokeDasharray="6 3"
+                      dot={false}
+                      activeDot={{ r: 4, fill: COLOR_ORCAMENTO }}
                       connectNulls
                     />
                   )}

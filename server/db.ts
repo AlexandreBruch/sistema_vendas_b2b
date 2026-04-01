@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, dimCliente, dimProduto, dimVendedor, fatoVendas, insights, uploads, users, tasks, chatMessages, InsertTask } from "../drizzle/schema";
+import { InsertUser, dimCliente, dimProduto, dimVendedor, fatoVendas, insights, uploads, users, tasks, chatMessages, InsertTask, orcamento2026 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -140,6 +140,60 @@ export async function getKpisGlobais(f: FiltrosGlobais) {
     produtosVendidos: Number(result.produtosUnicos),
     totalRegistros: Number(result.totalRegistros),
   };
+}
+
+// ─── Orçamento 2026 ──────────────────────────────────────────────────────────
+
+/** Retorna KPIs totais do orçamento 2026 (sem filtros de período, sempre o ano completo). */
+export async function getOrcamentoKpis() {
+  const db = await getDb();
+  if (!db) return null;
+
+  const [result] = await db
+    .select({
+      faturamentoTotal: sql<number>`COALESCE(SUM(${orcamento2026.valorPendente}), 0)`,
+      volumeTotal: sql<number>`COALESCE(SUM(${orcamento2026.qtdPendenteKg}), 0)`,
+      totalRegistros: sql<number>`COUNT(*)`,
+      clientesUnicos: sql<number>`COUNT(DISTINCT ${orcamento2026.codParc})`,
+      produtosUnicos: sql<number>`COUNT(DISTINCT ${orcamento2026.codProduto})`,
+    })
+    .from(orcamento2026);
+
+  return {
+    faturamentoTotal: Number(result.faturamentoTotal),
+    volumeTotal: Number(result.volumeTotal),
+    totalRegistros: Number(result.totalRegistros),
+    clientesUnicos: Number(result.clientesUnicos),
+    produtosUnicos: Number(result.produtosUnicos),
+  };
+}
+
+/** Retorna a evolução mensal do orçamento 2026, opcionalmente filtrada por período. */
+export async function getOrcamentoMensal(f?: { dataInicio?: string; dataFim?: string }) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const conditions: any[] = [];
+  if (f?.dataInicio) conditions.push(sql`${orcamento2026.dtPrevEntregaEmbarque} >= ${f.dataInicio}`);
+  if (f?.dataFim)    conditions.push(sql`${orcamento2026.dtPrevEntregaEmbarque} <= ${f.dataFim}`);
+  const where = conditions.length > 0 ? and(...conditions) : undefined;
+
+  const rows = await db
+    .select({
+      mes: sql<string>`DATE_FORMAT(${orcamento2026.dtPrevEntregaEmbarque}, '%Y-%m')`,
+      faturamento: sql<number>`COALESCE(SUM(${orcamento2026.valorPendente}), 0)`,
+      volume: sql<number>`COALESCE(SUM(${orcamento2026.qtdPendenteKg}), 0)`,
+    })
+    .from(orcamento2026)
+    .where(where)
+    .groupBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`)
+    .orderBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`);
+
+  return rows.map((r) => ({
+    mes: r.mes,
+    faturamento: Number(r.faturamento),
+    volume: Number(r.volume),
+  }));
 }
 
 /** Retorna os KPIs do ANO ANTERIOR ao período dos filtros, deslocando as datas 1 ano para trás. */

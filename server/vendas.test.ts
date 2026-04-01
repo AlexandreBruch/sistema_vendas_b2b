@@ -58,6 +58,31 @@ describe("Dashboard KPIs", () => {
     expect(Array.isArray(result)).toBe(true);
   });
 
+  it("retorna KPIs do orçamento 2026", async () => {
+    const caller = appRouter.createCaller(createCtx());
+    const result = await caller.dashboard.orcamentoKpis();
+    expect(result).not.toBeNull();
+    if (result) {
+      expect(result).toHaveProperty("faturamentoTotal");
+      expect(result).toHaveProperty("volumeTotal");
+      expect(result).toHaveProperty("clientesUnicos");
+      expect(result).toHaveProperty("produtosUnicos");
+      expect(Number(result.faturamentoTotal)).toBeGreaterThan(0);
+    }
+  });
+
+  it("retorna evolução mensal do orçamento 2026", async () => {
+    const caller = appRouter.createCaller(createCtx());
+    const result = await caller.dashboard.orcamentoMensal({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });
+    expect(Array.isArray(result)).toBe(true);
+    expect(result.length).toBeGreaterThan(0);
+    if (result.length > 0) {
+      expect(result[0]).toHaveProperty("mes");
+      expect(result[0]).toHaveProperty("faturamento");
+      expect(result[0]).toHaveProperty("volume");
+    }
+  });
+
   it("retorna KPIs do ano anterior", async () => {
     const caller = appRouter.createCaller(createCtx());
     const result = await caller.dashboard.kpisAnoAnterior({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });
