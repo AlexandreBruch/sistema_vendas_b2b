@@ -267,3 +267,18 @@
 ## Dashboard — Substituir Representatividade por Segmento por Representatividade por Cliente
 - [x] Criar endpoint dashboard.clientesTop retornando top 15 clientes por faturamento com volume e %
 - [x] Substituir SegmentosBlock por ClientesTopBlock no Dashboard (ao lado do gráfico de Volume KG)
+
+## Filtro de Período Customizado
+- [ ] Substituir campos de data livre (mm/dd/yyyy) por seletor de mês/ano de início e fim
+- [ ] Manter atalhos rápidos: Este mês, Próximos 3 meses, Este ano
+- [ ] Adicionar atalhos: Último mês, Últimos 3 meses, Últimos 6 meses, Último ano
+- [ ] Exibir label do período selecionado (ex: "Jan/2025 – Jun/2025")
+- [ ] Filtro de período propagado para todas as telas (Dashboard, Por Vendedor, Por Produto, Por Cliente)
+
+## Filtro de Período Customizado
+- [x] Substituir campos de data livre por seletor de mês/ano de início e fim (dropdowns)
+- [x] Atalhos rápidos: 2026, 2025, 1º Sem 2026, 2º Sem 2026, Próximos 3 meses
+- [x] Padrão inicial: 2026-01-01 a 2026-12-31 em todas as telas
+- [x] Label de período ativo exibido no cabeçalho dos filtros
+- [x] Botão "Limpar filtros" restaura o padrão 2026 (não limpa completamente)
+- [x] Filtro propagado para Dashboard, Por Vendedor, Por Produto, Por Cliente

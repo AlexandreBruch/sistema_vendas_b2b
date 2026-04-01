@@ -14,7 +14,7 @@ const COLORS = ["oklch(0.65 0.20 145)", "oklch(0.82 0.18 85)", "oklch(0.62 0.18 
 
 export default function Clientes() {
   const search = useSearch();
-  const [filtros, setFiltros] = useState<Filtros>({});
+  const [filtros, setFiltros] = useState<Filtros>({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });
   const [busca, setBusca] = useState("");
   const [clienteSelecionado, setClienteSelecionado] = useState<{ codParc: number; nome: string } | null>(null);
 

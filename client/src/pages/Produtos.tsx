@@ -27,7 +27,7 @@ const TOP10_COLORS = [
 
 export default function Produtos() {
   const search = useSearch();
-  const [filtros, setFiltros] = useState<Filtros>({});
+  const [filtros, setFiltros] = useState<Filtros>({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });
   const [busca, setBusca] = useState("");
   const [produtoSelecionado, setProdutoSelecionado] = useState<{ codProduto: number; nome: string } | null>(null);
 

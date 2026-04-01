@@ -34,7 +34,7 @@ const LEGEND = [
 
 export default function Vendedores() {
   const [, navigate] = useLocation();
-  const [filtros, setFiltros] = useState<Filtros>({});
+  const [filtros, setFiltros] = useState<Filtros>({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });
   const [vendedorSelecionado, setVendedorSelecionado] = useState<string | null>(null);
   const [projetoFiltro, setProjetoFiltro] = useState<string | null>(null);
 

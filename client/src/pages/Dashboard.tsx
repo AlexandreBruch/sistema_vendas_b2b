@@ -377,7 +377,7 @@ function ClientesTopBlock({ data }: { data: { razaoSocial: string; faturamento: 
 // ─── Dashboard Principal ─────────────────────────────────────────────────────────────────────────────────
 export default function Dashboard() {
   const [, navigate] = useLocation();
-  const [filtros, setFiltros] = useState<Filtros>({});
+  const [filtros, setFiltros] = useState<Filtros>({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });
   const [drillDownTipo, setDrillDownTipo] = useState<string | null>(null);
   const [tipoReceitaFiltro, setTipoReceitaFiltro] = useState<string | null>(null);
 

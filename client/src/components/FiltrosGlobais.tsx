@@ -1,8 +1,14 @@
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { X, SlidersHorizontal, Calendar } from "lucide-react";
+import { X, SlidersHorizontal, Calendar, ChevronDown } from "lucide-react";
 import MultiSelect from "@/components/MultiSelect";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export interface Filtros {
   mercados?: string[];
@@ -27,40 +33,23 @@ interface Props {
   showTipoReceita?: boolean;
 }
 
-function toISO(d: Date) {
-  return d.toISOString().split("T")[0];
-}
-
-const ATALHOS = [
-  {
-    label: "Este mês",
-    get: () => {
-      const now = new Date();
-      const inicio = new Date(now.getFullYear(), now.getMonth(), 1);
-      const fim = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-      return { dataInicio: toISO(inicio), dataFim: toISO(fim) };
-    },
-  },
-  {
-    label: "Próx. 3 meses",
-    get: () => {
-      const now = new Date();
-      const inicio = new Date(now.getFullYear(), now.getMonth(), 1);
-      const fim = new Date(now.getFullYear(), now.getMonth() + 3, 0);
-      return { dataInicio: toISO(inicio), dataFim: toISO(fim) };
-    },
-  },
-  {
-    label: "Este ano",
-    get: () => {
-      const now = new Date();
-      return {
-        dataInicio: `${now.getFullYear()}-01-01`,
-        dataFim: `${now.getFullYear()}-12-31`,
-      };
-    },
-  },
+const MESES = [
+  { value: "01", label: "Jan" },
+  { value: "02", label: "Fev" },
+  { value: "03", label: "Mar" },
+  { value: "04", label: "Abr" },
+  { value: "05", label: "Mai" },
+  { value: "06", label: "Jun" },
+  { value: "07", label: "Jul" },
+  { value: "08", label: "Ago" },
+  { value: "09", label: "Set" },
+  { value: "10", label: "Out" },
+  { value: "11", label: "Nov" },
+  { value: "12", label: "Dez" },
 ];
+
+// Anos disponíveis para seleção
+const ANOS = ["2024", "2025", "2026", "2027"];
 
 const TIPOS_RECEITA = [
   { value: "VENDA_FIRME", label: "Venda Firme" },
@@ -68,41 +57,147 @@ const TIPOS_RECEITA = [
   { value: "NOVO_PROJETO", label: "Novo Projeto" },
 ];
 
+/** Retorna YYYY-MM do dataInicio ou "" */
+function parseMesAno(iso?: string): { mes: string; ano: string } {
+  if (!iso) return { mes: "", ano: "" };
+  const parts = iso.split("-");
+  return { ano: parts[0] ?? "", mes: parts[1] ?? "" };
+}
+
+/** Último dia do mês */
+function ultimoDia(ano: string, mes: string) {
+  return new Date(parseInt(ano), parseInt(mes), 0).getDate();
+}
+
+type Atalho = {
+  label: string;
+  get: () => { dataInicio: string; dataFim: string };
+};
+
+const ATALHOS: Atalho[] = [
+  {
+    label: "2026",
+    get: () => ({ dataInicio: "2026-01-01", dataFim: "2026-12-31" }),
+  },
+  {
+    label: "2025",
+    get: () => ({ dataInicio: "2025-01-01", dataFim: "2025-12-31" }),
+  },
+  {
+    label: "1º Sem 2026",
+    get: () => ({ dataInicio: "2026-01-01", dataFim: "2026-06-30" }),
+  },
+  {
+    label: "2º Sem 2026",
+    get: () => ({ dataInicio: "2026-07-01", dataFim: "2026-12-31" }),
+  },
+  {
+    label: "Próx. 3 meses",
+    get: () => {
+      const now = new Date();
+      const inicio = new Date(now.getFullYear(), now.getMonth(), 1);
+      const fim = new Date(now.getFullYear(), now.getMonth() + 3, 0);
+      return {
+        dataInicio: inicio.toISOString().split("T")[0],
+        dataFim: fim.toISOString().split("T")[0],
+      };
+    },
+  },
+];
+
 export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = true }: Props) {
   const { data: disponiveis } = trpc.filtros.disponiveis.useQuery();
 
-  const limpar = () => onChange({});
-  const temFiltros = Object.entries(filtros).some(([k, v]) => {
-    if (k === "codParc") return false;
+  const limpar = () =>
+    onChange({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });
+
+  const temFiltrosExtras = Object.entries(filtros).some(([k, v]) => {
+    if (k === "codParc" || k === "dataInicio" || k === "dataFim") return false;
     if (Array.isArray(v)) return v.length > 0;
     return v !== undefined && v !== "";
   });
 
-  const aplicarAtalho = (atalho: typeof ATALHOS[number]) => {
+  const temFiltros =
+    temFiltrosExtras ||
+    filtros.dataInicio !== "2026-01-01" ||
+    filtros.dataFim !== "2026-12-31";
+
+  // --- Atalhos ---
+  const aplicarAtalho = (atalho: Atalho) => {
     const { dataInicio, dataFim } = atalho.get();
     if (filtros.dataInicio === dataInicio && filtros.dataFim === dataFim) {
-      onChange({ ...filtros, dataInicio: undefined, dataFim: undefined });
+      // Toggle off → volta ao padrão 2026
+      onChange({ ...filtros, dataInicio: "2026-01-01", dataFim: "2026-12-31" });
     } else {
       onChange({ ...filtros, dataInicio, dataFim });
     }
   };
 
-  const isAtalhoAtivo = (atalho: typeof ATALHOS[number]) => {
+  const isAtalhoAtivo = (atalho: Atalho) => {
     const { dataInicio, dataFim } = atalho.get();
     return filtros.dataInicio === dataInicio && filtros.dataFim === dataFim;
   };
 
+  // --- Dropdowns mês/ano ---
+  const inicio = parseMesAno(filtros.dataInicio);
+  const fim = parseMesAno(filtros.dataFim);
+
+  const setInicio = (mes: string, ano: string) => {
+    if (!mes || !ano) return;
+    onChange({ ...filtros, dataInicio: `${ano}-${mes}-01` });
+  };
+
+  const setFim = (mes: string, ano: string) => {
+    if (!mes || !ano) return;
+    const dia = ultimoDia(ano, mes);
+    onChange({ ...filtros, dataFim: `${ano}-${mes}-${String(dia).padStart(2, "0")}` });
+  };
+
+  // Label resumido do período
+  const labelPeriodo = () => {
+    if (!filtros.dataInicio && !filtros.dataFim) return null;
+    const mesNome = (iso?: string) => {
+      if (!iso) return "";
+      const m = iso.split("-")[1];
+      return MESES.find((x) => x.value === m)?.label ?? "";
+    };
+    const anoStr = (iso?: string) => iso?.split("-")[0] ?? "";
+    if (filtros.dataInicio && filtros.dataFim) {
+      const mi = mesNome(filtros.dataInicio);
+      const ai = anoStr(filtros.dataInicio);
+      const mf = mesNome(filtros.dataFim);
+      const af = anoStr(filtros.dataFim);
+      if (ai === af && filtros.dataInicio === `${ai}-01-01` && filtros.dataFim === `${af}-12-31`) {
+        return `Ano ${ai}`;
+      }
+      return `${mi}/${ai} – ${mf}/${af}`;
+    }
+    return null;
+  };
+
+  const periodo = labelPeriodo();
+
   return (
     <div className="rounded-xl border border-border bg-card px-4 py-3 space-y-2.5">
       {/* Header */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 flex-wrap">
         <SlidersHorizontal className="w-3.5 h-3.5 text-muted-foreground" />
         <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Filtros</span>
         <span className="text-xs text-muted-foreground/50">· Previsão de Entrega (Embarque)</span>
+        {periodo && (
+          <span className="ml-1 px-2 py-0.5 rounded-full bg-primary/15 text-primary text-[11px] font-medium">
+            {periodo}
+          </span>
+        )}
         {temFiltros && (
-          <Button variant="ghost" size="sm" onClick={limpar} className="ml-auto h-6 text-xs text-muted-foreground hover:text-foreground gap-1 px-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={limpar}
+            className="ml-auto h-6 text-xs text-muted-foreground hover:text-foreground gap-1 px-2"
+          >
             <X className="w-3 h-3" />
-            Limpar
+            Limpar filtros
           </Button>
         )}
       </div>
@@ -144,9 +239,13 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
         {showTipoReceita && (
           <MultiSelect
             options={TIPOS_RECEITA.map((t) => t.label)}
-            selected={(filtros.tiposReceita ?? []).map((v) => TIPOS_RECEITA.find((t) => t.value === v)?.label ?? v)}
+            selected={(filtros.tiposReceita ?? []).map(
+              (v) => TIPOS_RECEITA.find((t) => t.value === v)?.label ?? v
+            )}
             onChange={(labels) => {
-              const vals = labels.map((l) => TIPOS_RECEITA.find((t) => t.label === l)?.value ?? l);
+              const vals = labels.map(
+                (l) => TIPOS_RECEITA.find((t) => t.label === l)?.value ?? l
+              );
               onChange({ ...filtros, tiposReceita: vals, tipoReceita: vals[0] });
             }}
             placeholder="Todos os tipos"
@@ -155,9 +254,10 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
         )}
       </div>
 
-      {/* Row 2: Atalhos de período + campos de data */}
+      {/* Row 2: Atalhos + seletor mês/ano */}
       <div className="flex items-center gap-2 flex-wrap">
-        <div className="flex items-center gap-1.5">
+        {/* Atalhos rápidos */}
+        <div className="flex items-center gap-1.5 flex-wrap">
           {ATALHOS.map((atalho) => {
             const ativo = isAtalhoAtivo(atalho);
             return (
@@ -178,24 +278,80 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
 
         <div className="w-px h-5 bg-border/60 mx-1 shrink-0" />
 
-        <div className="flex items-center gap-2">
+        {/* Seletor de período customizado */}
+        <div className="flex items-center gap-1.5">
           <Calendar className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
           <span className="text-[11px] text-muted-foreground/60 uppercase tracking-wider whitespace-nowrap">De</span>
-          <Input
-            type="date"
-            value={filtros.dataInicio ?? ""}
-            onChange={(e) => onChange({ ...filtros, dataInicio: e.target.value || undefined })}
-            className="h-7 text-xs bg-background border-border w-[130px]"
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] text-muted-foreground/60 uppercase tracking-wider whitespace-nowrap">Até</span>
-          <Input
-            type="date"
-            value={filtros.dataFim ?? ""}
-            onChange={(e) => onChange({ ...filtros, dataFim: e.target.value || undefined })}
-            className="h-7 text-xs bg-background border-border w-[130px]"
-          />
+
+          {/* Mês início */}
+          <Select
+            value={inicio.mes}
+            onValueChange={(mes) => setInicio(mes, inicio.ano || "2026")}
+          >
+            <SelectTrigger className="h-7 text-xs bg-background border-border w-[72px] px-2 gap-1">
+              <SelectValue placeholder="Mês" />
+            </SelectTrigger>
+            <SelectContent>
+              {MESES.map((m) => (
+                <SelectItem key={m.value} value={m.value} className="text-xs">
+                  {m.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {/* Ano início */}
+          <Select
+            value={inicio.ano}
+            onValueChange={(ano) => setInicio(inicio.mes || "01", ano)}
+          >
+            <SelectTrigger className="h-7 text-xs bg-background border-border w-[72px] px-2 gap-1">
+              <SelectValue placeholder="Ano" />
+            </SelectTrigger>
+            <SelectContent>
+              {ANOS.map((a) => (
+                <SelectItem key={a} value={a} className="text-xs">
+                  {a}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <span className="text-[11px] text-muted-foreground/60 uppercase tracking-wider whitespace-nowrap mx-0.5">Até</span>
+
+          {/* Mês fim */}
+          <Select
+            value={fim.mes}
+            onValueChange={(mes) => setFim(mes, fim.ano || "2026")}
+          >
+            <SelectTrigger className="h-7 text-xs bg-background border-border w-[72px] px-2 gap-1">
+              <SelectValue placeholder="Mês" />
+            </SelectTrigger>
+            <SelectContent>
+              {MESES.map((m) => (
+                <SelectItem key={m.value} value={m.value} className="text-xs">
+                  {m.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {/* Ano fim */}
+          <Select
+            value={fim.ano}
+            onValueChange={(ano) => setFim(fim.mes || "12", ano)}
+          >
+            <SelectTrigger className="h-7 text-xs bg-background border-border w-[72px] px-2 gap-1">
+              <SelectValue placeholder="Ano" />
+            </SelectTrigger>
+            <SelectContent>
+              {ANOS.map((a) => (
+                <SelectItem key={a} value={a} className="text-xs">
+                  {a}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
     </div>
