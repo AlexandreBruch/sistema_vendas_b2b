@@ -338,3 +338,7 @@
 ## Tooltip e Cards por Tipo na Tela Por Vendedor
 - [x] Adicionar tooltip detalhado no gráfico Resultado Vendedores com Venda Firme, Forecast e Novo Projeto
 - [x] Criar cards de resumo por tipo (Venda Firme, Forecast, Novo Projeto) no topo da tela Por Vendedor
+
+## Cards de Tipo Filtrados por Vendedor
+- [x] Cards de Venda Firme/Forecast/Novo Projeto exibem valores do vendedor selecionado quando filtrado
+- [x] Cards voltam ao total global quando nenhum vendedor está selecionado

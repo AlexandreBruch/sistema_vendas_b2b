@@ -74,9 +74,15 @@ export default function Vendedores() {
   const totalFaturamento = (performance ?? []).reduce((s, v) => s + Number(v.faturamento), 0);
 
   // Totais por tipo de receita para os cards
-  const totalVendaFirme  = (performance ?? []).reduce((s, v) => s + Number(v.vendaFirme  ?? 0), 0);
-  const totalForecast    = (performance ?? []).reduce((s, v) => s + Number(v.forecast    ?? 0), 0);
-  const totalNovoProjeto2 = (performance ?? []).reduce((s, v) => s + Number(v.novoProjeto ?? 0), 0);
+  // Se há vendedor selecionado, usa os dados desse vendedor; caso contrário, soma todos
+  const vendedorData = vendedorSelecionado
+    ? (performance ?? []).find((v) => v.nomeVendedor === vendedorSelecionado)
+    : null;
+  const totalVendaFirme   = vendedorData ? Number(vendedorData.vendaFirme  ?? 0) : (performance ?? []).reduce((s, v) => s + Number(v.vendaFirme  ?? 0), 0);
+  const totalForecast     = vendedorData ? Number(vendedorData.forecast    ?? 0) : (performance ?? []).reduce((s, v) => s + Number(v.forecast    ?? 0), 0);
+  const totalNovoProjeto2 = vendedorData ? Number(vendedorData.novoProjeto ?? 0) : (performance ?? []).reduce((s, v) => s + Number(v.novoProjeto ?? 0), 0);
+  // Base de cálculo do % — faturamento do vendedor ou total geral
+  const baseFaturamento   = vendedorData ? Number(vendedorData.faturamento ?? 0) : totalFaturamento;
 
   // Totais Novo Projeto vs Recorrente
   const totalNovoProjeto = (performance ?? []).reduce((s, v) => s + Number(v.fatNovoProjeto ?? 0), 0);
@@ -113,41 +119,47 @@ export default function Vendedores() {
       {!isLoading && (performance ?? []).length > 0 && (
         <div className="grid grid-cols-3 gap-4">
           {/* Venda Firme */}
-          <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-3">
+          <div className={`rounded-xl border bg-card p-4 flex items-center gap-3 transition-all duration-300 ${vendedorSelecionado ? "border-green-500/50 ring-1 ring-green-500/25 bg-green-500/5" : "border-border"}`}>
             <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${COR_VENDA_FIRME}22` }}>
               <span className="w-3 h-3 rounded-sm" style={{ background: COR_VENDA_FIRME }} />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: COR_VENDA_FIRME }}>Venda Firme</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wide truncate" style={{ color: COR_VENDA_FIRME }}>
+                Venda Firme{vendedorSelecionado ? ` — ${vendedorSelecionado.replace(/^\d+ - /, "")}` : ""}
+              </p>
               <p className="text-base font-bold text-foreground truncate">{formatCurrency(totalVendaFirme)}</p>
               <p className="text-[11px] text-muted-foreground">
-                {totalFaturamento > 0 ? ((totalVendaFirme / totalFaturamento) * 100).toFixed(1) : "0.0"}% do total
+                {baseFaturamento > 0 ? ((totalVendaFirme / baseFaturamento) * 100).toFixed(1) : "0.0"}% do {vendedorSelecionado ? "vendedor" : "total"}
               </p>
             </div>
           </div>
           {/* Forecast */}
-          <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-3">
+          <div className={`rounded-xl border bg-card p-4 flex items-center gap-3 transition-all duration-300 ${vendedorSelecionado ? "border-yellow-500/50 ring-1 ring-yellow-500/25 bg-yellow-500/5" : "border-border"}`}>
             <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${COR_FORECAST}22` }}>
               <span className="w-3 h-3 rounded-sm" style={{ background: COR_FORECAST }} />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: COR_FORECAST }}>Forecast</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wide truncate" style={{ color: COR_FORECAST }}>
+                Forecast{vendedorSelecionado ? ` — ${vendedorSelecionado.replace(/^\d+ - /, "")}` : ""}
+              </p>
               <p className="text-base font-bold text-foreground truncate">{formatCurrency(totalForecast)}</p>
               <p className="text-[11px] text-muted-foreground">
-                {totalFaturamento > 0 ? ((totalForecast / totalFaturamento) * 100).toFixed(1) : "0.0"}% do total
+                {baseFaturamento > 0 ? ((totalForecast / baseFaturamento) * 100).toFixed(1) : "0.0"}% do {vendedorSelecionado ? "vendedor" : "total"}
               </p>
             </div>
           </div>
           {/* Novo Projeto */}
-          <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-3">
+          <div className={`rounded-xl border bg-card p-4 flex items-center gap-3 transition-all duration-300 ${vendedorSelecionado ? "border-blue-500/50 ring-1 ring-blue-500/25 bg-blue-500/5" : "border-border"}`}>
             <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${COR_NOVO_PROJETO}22` }}>
               <span className="w-3 h-3 rounded-sm" style={{ background: COR_NOVO_PROJETO }} />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: COR_NOVO_PROJETO }}>Novo Projeto</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wide truncate" style={{ color: COR_NOVO_PROJETO }}>
+                Novo Projeto{vendedorSelecionado ? ` — ${vendedorSelecionado.replace(/^\d+ - /, "")}` : ""}
+              </p>
               <p className="text-base font-bold text-foreground truncate">{formatCurrency(totalNovoProjeto2)}</p>
               <p className="text-[11px] text-muted-foreground">
-                {totalFaturamento > 0 ? ((totalNovoProjeto2 / totalFaturamento) * 100).toFixed(1) : "0.0"}% do total
+                {baseFaturamento > 0 ? ((totalNovoProjeto2 / baseFaturamento) * 100).toFixed(1) : "0.0"}% do {vendedorSelecionado ? "vendedor" : "total"}
               </p>
             </div>
           </div>
