@@ -8,6 +8,7 @@ import {
   getKpisGlobais,
   getEvolucaoMensal,
   getEvolucaoMensalAnoAnterior,
+  getKpisAnoAnterior,
   getKpisPorTipoReceita,
   getPerformanceVendedores,
   getEvolucaoVendedor,
@@ -90,6 +91,7 @@ export const appRouter = router({
     kpis: publicProcedure.input(filtrosSchema).query(({ input }) => getKpisGlobais(input)),
     evolucaoMensal: publicProcedure.input(filtrosSchema).query(({ input }) => getEvolucaoMensal(input)),
     evolucaoMensalAnoAnterior: publicProcedure.input(filtrosSchema).query(({ input }) => getEvolucaoMensalAnoAnterior(input)),
+    kpisAnoAnterior: publicProcedure.input(filtrosSchema).query(({ input }) => getKpisAnoAnterior(input)),
     kpisPorTipo: publicProcedure.input(filtrosSchema).query(({ input }) => getKpisPorTipoReceita(input)),
     totalVendas: publicProcedure.query(() => getTotalVendas()),
     drillDown: publicProcedure

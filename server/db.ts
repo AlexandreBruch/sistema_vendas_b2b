@@ -142,6 +142,21 @@ export async function getKpisGlobais(f: FiltrosGlobais) {
   };
 }
 
+/** Retorna os KPIs do ANO ANTERIOR ao período dos filtros, deslocando as datas 1 ano para trás. */
+export async function getKpisAnoAnterior(f: FiltrosGlobais) {
+  const shiftYear = (iso?: string, delta = -1) => {
+    if (!iso) return undefined;
+    const d = new Date(iso + "T00:00:00Z");
+    d.setUTCFullYear(d.getUTCFullYear() + delta);
+    return d.toISOString().split("T")[0];
+  };
+  return getKpisGlobais({
+    ...f,
+    dataInicio: shiftYear(f.dataInicio),
+    dataFim: shiftYear(f.dataFim),
+  });
+}
+
 export async function getEvolucaoMensal(f: FiltrosGlobais) {
   const db = await getDb();
   if (!db) return [];

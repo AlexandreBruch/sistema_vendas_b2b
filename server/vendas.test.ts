@@ -58,6 +58,20 @@ describe("Dashboard KPIs", () => {
     expect(Array.isArray(result)).toBe(true);
   });
 
+  it("retorna KPIs do ano anterior", async () => {
+    const caller = appRouter.createCaller(createCtx());
+    const result = await caller.dashboard.kpisAnoAnterior({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });
+    // Deve retornar objeto com as mesmas chaves dos KPIs globais, referentes ao ano 2025
+    expect(result).not.toBeNull();
+    if (result) {
+      expect(result).toHaveProperty("faturamentoTotal");
+      expect(result).toHaveProperty("volumeTotal");
+      expect(result).toHaveProperty("precoMedio");
+      expect(result).toHaveProperty("clientesAtivos");
+      expect(result).toHaveProperty("produtosVendidos");
+    }
+  });
+
   it("retorna evolução mensal do ano anterior", async () => {
     const caller = appRouter.createCaller(createCtx());
     const result = await caller.dashboard.evolucaoMensalAnoAnterior({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });

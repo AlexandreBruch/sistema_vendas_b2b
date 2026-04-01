@@ -46,8 +46,23 @@ const KPI_CONFIG = [
   { key: "produtosVendidos", label: "Produtos Vendidos",   sub: undefined,            icon: Package,     iconClass: "icon-cyan",   fmt: (v: number) => formatNumber(v) },
 ];
 
-function KpiCard({ label, sub, value, icon: Icon, iconClass, loading, onClick }: {
+function YoYBadge({ atual, anterior }: { atual: number; anterior?: number | null }) {
+  if (anterior == null || anterior === 0) return null;
+  const pct = ((atual - anterior) / Math.abs(anterior)) * 100;
+  const positivo = pct >= 0;
+  const cor = positivo
+    ? "text-[oklch(0.65_0.20_145)] bg-[oklch(0.65_0.20_145_/_0.12)]"
+    : "text-[oklch(0.65_0.22_25)] bg-[oklch(0.65_0.22_25_/_0.12)]";
+  return (
+    <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${cor}`}>
+      {positivo ? "↑" : "↓"} {Math.abs(pct).toFixed(1)}%
+    </span>
+  );
+}
+
+function KpiCard({ label, sub, value, icon: Icon, iconClass, loading, onClick, atual, anterior }: {
   label: string; sub?: string; value: string; icon: any; iconClass: string; loading: boolean; onClick?: () => void;
+  atual?: number; anterior?: number | null;
 }) {
   return (
     <Card
@@ -62,7 +77,10 @@ function KpiCard({ label, sub, value, icon: Icon, iconClass, loading, onClick }:
           </div>
         </div>
         <p className="text-base font-bold text-foreground tracking-tight leading-none break-all">{loading ? "—" : value}</p>
-        {sub && <p className="text-[10px] text-muted-foreground mt-1.5">{sub}</p>}
+        <div className="flex items-center gap-2 mt-1.5">
+          {sub && <p className="text-[10px] text-muted-foreground">{sub}</p>}
+          {!loading && atual != null && <YoYBadge atual={atual} anterior={anterior} />}
+        </div>
       </CardContent>
     </Card>
   );
@@ -407,6 +425,7 @@ export default function Dashboard() {
   const { data: projetosData } = trpc.dashboard.projetos.useQuery(filtrosCombinados);
   const { data: clientesTopData } = trpc.dashboard.clientesTop.useQuery(filtrosCombinados);
   const { data: evolucaoAnt } = trpc.dashboard.evolucaoMensalAnoAnterior.useQuery(filtrosCombinados);
+  const { data: kpisAnt } = trpc.dashboard.kpisAnoAnterior.useQuery(filtrosCombinados);
 
   // Mapa do ano anterior: mesAlinhado (YYYY-MM do ano atual) → { fatAnt, volAnt }
   const antMap = new Map<string, { fatAnt: number; volAnt: number }>();
@@ -519,6 +538,8 @@ export default function Dashboard() {
             icon={cfg.icon}
             iconClass={cfg.iconClass}
             loading={loadingKpis}
+            atual={(kpis as any)?.[cfg.key] ?? undefined}
+            anterior={(kpisAnt as any)?.[cfg.key] ?? null}
             onClick={
               cfg.key === "clientesAtivos" ? () => navigate("/clientes") :
               cfg.key === "produtosVendidos" ? () => navigate("/produtos") :

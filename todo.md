@@ -288,3 +288,8 @@
 - [x] Adicionar linha pontilhada "Ano Anterior" no gráfico Evolução Mensal de Faturamento
 - [x] Adicionar linha pontilhada "Ano Anterior" no gráfico Evolução de Volume (kg)
 - [x] Tooltip atualizado para exibir valor do ano atual e do ano anterior lado a lado
+
+## Comparativo YoY nos Cards de KPI
+- [x] Criar endpoint dashboard.kpisAnoAnterior retornando os mesmos KPIs para o período -1 ano
+- [x] Exibir seta (↑↓) e percentual de variação em cada card de KPI (Faturamento, Volume, Preço Médio, Clientes, Produtos)
+- [x] Verde para variação positiva, vermelho para negativa
