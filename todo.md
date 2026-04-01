@@ -303,3 +303,10 @@
 - [x] Criar card de Orçamento no Dashboard com valor total orçado
 - [x] Adicionar linha pontilhada "Orçamento" no gráfico Evolução Mensal de Faturamento
 - [x] Adicionar linha pontilhada "Orçamento" no gráfico Evolução de Volume (kg)
+
+## Filtros no Card de Orçamento 2026
+- [x] Atualizar getOrcamentoKpis para aceitar filtros (projeto, grupo, mercado, vendedor, período)
+- [x] Atualizar getOrcamentoMensal para aceitar os mesmos filtros
+- [x] Mapear coluna PROJETO do orçamento para o filtro de projetos dos filtros globais
+- [x] Passar filtrosCombinados para as queries orcamentoKpis e orcamentoMensal no Dashboard
+- [x] Card de Orçamento reage a todos os filtros globais (projeto, grupo, mercado, período)

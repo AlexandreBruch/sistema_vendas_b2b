@@ -144,10 +144,29 @@ export async function getKpisGlobais(f: FiltrosGlobais) {
 
 // ─── Orçamento 2026 ──────────────────────────────────────────────────────────
 
-/** Retorna KPIs totais do orçamento 2026 (sem filtros de período, sempre o ano completo). */
-export async function getOrcamentoKpis() {
+/** Constrói condições WHERE para a tabela orcamento_2026 a partir dos filtros globais. */
+function buildOrcamentoWhere(f: FiltrosGlobais) {
+  const conds: any[] = [];
+  const projetos = f.projetos?.length ? f.projetos : (f.projeto ? [f.projeto] : []);
+  const grupos   = f.gruposProduto?.length ? f.gruposProduto : (f.grupoProduto ? [f.grupoProduto] : []);
+  const mercados = f.mercados?.length ? f.mercados : (f.mercado ? [f.mercado] : []);
+  if (projetos.length === 1) conds.push(eq(orcamento2026.projeto, projetos[0]));
+  else if (projetos.length > 1) conds.push(inArray(orcamento2026.projeto, projetos));
+  if (grupos.length === 1) conds.push(eq(orcamento2026.grupoProduto, grupos[0]));
+  else if (grupos.length > 1) conds.push(inArray(orcamento2026.grupoProduto, grupos));
+  if (mercados.length === 1) conds.push(eq(orcamento2026.mercadoVendas, mercados[0]));
+  else if (mercados.length > 1) conds.push(inArray(orcamento2026.mercadoVendas, mercados));
+  if (f.dataInicio) conds.push(sql`${orcamento2026.dtPrevEntregaEmbarque} >= ${f.dataInicio}`);
+  if (f.dataFim)    conds.push(sql`${orcamento2026.dtPrevEntregaEmbarque} <= ${f.dataFim}`);
+  if (f.codParc)    conds.push(eq(orcamento2026.codParc, f.codParc));
+  return conds.length > 0 ? and(...conds) : undefined;
+}
+
+/** Retorna KPIs totais do orçamento 2026, respeitando os filtros globais. */
+export async function getOrcamentoKpis(f?: FiltrosGlobais) {
   const db = await getDb();
   if (!db) return null;
+  const where = f ? buildOrcamentoWhere(f) : undefined;
 
   const [result] = await db
     .select({
@@ -157,7 +176,8 @@ export async function getOrcamentoKpis() {
       clientesUnicos: sql<number>`COUNT(DISTINCT ${orcamento2026.codParc})`,
       produtosUnicos: sql<number>`COUNT(DISTINCT ${orcamento2026.codProduto})`,
     })
-    .from(orcamento2026);
+    .from(orcamento2026)
+    .where(where);
 
   return {
     faturamentoTotal: Number(result.faturamentoTotal),
@@ -168,15 +188,11 @@ export async function getOrcamentoKpis() {
   };
 }
 
-/** Retorna a evolução mensal do orçamento 2026, opcionalmente filtrada por período. */
-export async function getOrcamentoMensal(f?: { dataInicio?: string; dataFim?: string }) {
+/** Retorna a evolução mensal do orçamento 2026, respeitando os filtros globais. */
+export async function getOrcamentoMensal(f?: FiltrosGlobais) {
   const db = await getDb();
   if (!db) return [];
-
-  const conditions: any[] = [];
-  if (f?.dataInicio) conditions.push(sql`${orcamento2026.dtPrevEntregaEmbarque} >= ${f.dataInicio}`);
-  if (f?.dataFim)    conditions.push(sql`${orcamento2026.dtPrevEntregaEmbarque} <= ${f.dataFim}`);
-  const where = conditions.length > 0 ? and(...conditions) : undefined;
+  const where = f ? buildOrcamentoWhere(f) : undefined;
 
   const rows = await db
     .select({

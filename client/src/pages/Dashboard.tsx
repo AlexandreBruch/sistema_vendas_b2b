@@ -427,12 +427,8 @@ export default function Dashboard() {
   const { data: clientesTopData } = trpc.dashboard.clientesTop.useQuery(filtrosCombinados);
   const { data: evolucaoAnt } = trpc.dashboard.evolucaoMensalAnoAnterior.useQuery(filtrosCombinados);
   const { data: kpisAnt } = trpc.dashboard.kpisAnoAnterior.useQuery(filtrosCombinados);
-  const { data: orcamentoKpis } = trpc.dashboard.orcamentoKpis.useQuery();
-  const { data: orcamentoMensal } = trpc.dashboard.orcamentoMensal.useQuery(
-    filtros.dataInicio || filtros.dataFim
-      ? { dataInicio: filtros.dataInicio, dataFim: filtros.dataFim }
-      : undefined
-  );
+  const { data: orcamentoKpis } = trpc.dashboard.orcamentoKpis.useQuery(filtrosCombinados);
+  const { data: orcamentoMensal } = trpc.dashboard.orcamentoMensal.useQuery(filtrosCombinados);
 
   // Mapa do orçamento: mes (YYYY-MM) → { fatOrc, volOrc }
   const orcMap = new Map<string, { fatOrc: number; volOrc: number }>();

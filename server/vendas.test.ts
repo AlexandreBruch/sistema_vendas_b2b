@@ -60,7 +60,7 @@ describe("Dashboard KPIs", () => {
 
   it("retorna KPIs do orçamento 2026", async () => {
     const caller = appRouter.createCaller(createCtx());
-    const result = await caller.dashboard.orcamentoKpis();
+    const result = await caller.dashboard.orcamentoKpis({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });
     expect(result).not.toBeNull();
     if (result) {
       expect(result).toHaveProperty("faturamentoTotal");
