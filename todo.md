@@ -333,3 +333,4 @@
 ## Logo da Empresa
 - [x] Upload da logo Polpabrasil para CDN
 - [x] Substituir ícone/texto na sidebar pelo logotipo da empresa
+- [x] Remover fundo branco da logo e usar versão PNG transparente na sidebar

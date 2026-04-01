@@ -103,7 +103,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="flex flex-col items-center gap-4">
             {/* Logo */}
             <img
-              src="https://d2xsxph8kpxj0f.cloudfront.net/310519663130903600/gKxsHpTv9xrwK6mgKtgnQs/polpabrasil-logo_0f25e5ef.jpeg"
+              src="https://d2xsxph8kpxj0f.cloudfront.net/310519663130903600/gKxsHpTv9xrwK6mgKtgnQs/polpabrasil-logo-transparent_fc9c224f.png"
               alt="Polpabrasil"
               className="h-14 w-auto object-contain mb-2"
             />
@@ -196,7 +196,7 @@ function DashboardLayoutContent({
               {!isCollapsed && (
                 <div className="flex items-center min-w-0">
                   <img
-                    src="https://d2xsxph8kpxj0f.cloudfront.net/310519663130903600/gKxsHpTv9xrwK6mgKtgnQs/polpabrasil-logo_0f25e5ef.jpeg"
+                    src="https://d2xsxph8kpxj0f.cloudfront.net/310519663130903600/gKxsHpTv9xrwK6mgKtgnQs/polpabrasil-logo-transparent_fc9c224f.png"
                     alt="Polpabrasil"
                     className="h-8 w-auto object-contain"
                   />
