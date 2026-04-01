@@ -209,6 +209,16 @@ export default function Clientes() {
   const { data: kpisGlobais } = trpc.dashboard.kpis.useQuery(filtros, { enabled: !clienteSelecionado });
   const { data: historicoGlobal } = trpc.vendedores.evolucaoConsolidada.useQuery(filtros, { enabled: !clienteSelecionado });
   const { data: mixGlobal } = trpc.produtos.performance.useQuery(filtros, { enabled: !clienteSelecionado });
+  // Vendas por estado — global ou por cliente selecionado
+  const { data: vendasEstadoGlobal } = trpc.clientes.vendasPorEstado.useQuery(
+    { filtros },
+    { enabled: !clienteSelecionado }
+  );
+  const { data: vendasEstadoCliente } = trpc.clientes.vendasPorEstado.useQuery(
+    { filtros, codParc: clienteSelecionado?.codParc },
+    { enabled: !!clienteSelecionado }
+  );
+  const vendasEstado = clienteSelecionado ? vendasEstadoCliente : vendasEstadoGlobal;
 
   const clientesFiltrados = (clientes ?? []).filter((c) =>
     !busca || (c.razaoSocial ?? "").toLowerCase().includes(busca.toLowerCase())
@@ -378,11 +388,38 @@ export default function Clientes() {
                   </div>
                 </CardContent>
               </Card>
+              {/* Gráfico de Vendas por Estado */}
+              {(vendasEstado ?? []).length > 0 && (
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-semibold">Representatividade por Estado</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2">
+                      {(vendasEstado ?? []).slice(0, 10).map((e, i) => (
+                        <div key={e.uf} className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-muted-foreground w-6 shrink-0">{e.uf}</span>
+                          <div className="flex-1 h-4 bg-muted/30 rounded-full overflow-hidden">
+                            <div
+                              className="h-full rounded-full"
+                              style={{
+                                width: `${e.percentual}%`,
+                                background: `oklch(${0.65 - i * 0.03} 0.18 ${145 + i * 15})`,
+                              }}
+                            />
+                          </div>
+                          <span className="text-xs text-muted-foreground w-10 text-right shrink-0">{e.percentual}%</span>
+                          <span className="text-xs text-foreground w-24 text-right shrink-0">{formatCurrency(e.faturamento)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
             </>
           ) : (
             <>
-              {/* Header do cliente */}
-              <Card>
+              {/* Header do cliente */}            <Card>
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between">
                     <div>
@@ -482,6 +519,34 @@ export default function Clientes() {
                   </div>
                 </CardContent>
               </Card>
+              {/* Vendas por Estado — cliente individual */}
+              {(vendasEstadoCliente ?? []).length > 0 && (
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-semibold">Representatividade por Estado</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2">
+                      {(vendasEstadoCliente ?? []).slice(0, 10).map((e, i) => (
+                        <div key={e.uf} className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-muted-foreground w-6 shrink-0">{e.uf}</span>
+                          <div className="flex-1 h-4 bg-muted/30 rounded-full overflow-hidden">
+                            <div
+                              className="h-full rounded-full"
+                              style={{
+                                width: `${e.percentual}%`,
+                                background: `oklch(${0.65 - i * 0.03} 0.18 ${145 + i * 15})`,
+                              }}
+                            />
+                          </div>
+                          <span className="text-xs text-muted-foreground w-10 text-right shrink-0">{e.percentual}%</span>
+                          <span className="text-xs text-foreground w-24 text-right shrink-0">{formatCurrency(e.faturamento)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
             </>
           )}
         </div>

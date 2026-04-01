@@ -398,6 +398,7 @@ export default function Vendedores() {
                     <tr className="border-b bg-muted/30">
                       <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Cliente</th>
                       <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Segmento</th>
+                      <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Estado</th>
                       {!vendedorSelecionado && (
                         <th className="text-left px-4 py-2.5 text-xs font-medium text-muted-foreground">Vendedor</th>
                       )}
@@ -415,6 +416,7 @@ export default function Vendedores() {
                       >
                         <td className="px-4 py-2.5 font-medium text-foreground max-w-[180px] truncate">{c.razaoSocial ?? "-"}</td>
                         <td className="px-4 py-2.5 text-muted-foreground text-xs">{c.perfilParceiro ?? "-"}</td>
+                        <td className="px-4 py-2.5 text-muted-foreground text-xs font-semibold">{(c as any).uf ?? "-"}</td>
                         {!vendedorSelecionado && (
                           <td className="px-4 py-2.5 text-muted-foreground text-xs max-w-[130px] truncate">
                             {((c as any).nomeVendedor ?? "-").replace(/^\d+ - /, "")}

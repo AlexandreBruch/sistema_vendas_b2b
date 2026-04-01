@@ -1016,3 +1016,36 @@ export async function getSaudeCarteira(f: FiltrosGlobais) {
     inativos: { count: inativos.length, clientes: inativos.slice(0, 50) },
   };
 }
+
+// ─── Vendas por Estado (UF) ──────────────────────────────────────────────────
+export async function getVendasPorEstado(f: FiltrosGlobais, codParc?: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const baseCond = buildWhere(f);
+  const parcCond = codParc !== undefined ? eq(fatoVendas.codParc, codParc) : undefined;
+  const whereCond = baseCond && parcCond ? and(baseCond, parcCond) : baseCond ?? parcCond;
+
+  const rows = await db
+    .select({
+      uf: fatoVendas.uf,
+      faturamento: sql<number>`SUM(${fatoVendas.valorPendente})`,
+      volume: sql<number>`SUM(${fatoVendas.qtdPendenteKg})`,
+      clientes: sql<number>`COUNT(DISTINCT ${fatoVendas.codParc})`,
+    })
+    .from(fatoVendas)
+    .where(whereCond)
+    .groupBy(fatoVendas.uf)
+    .orderBy(desc(sql`SUM(${fatoVendas.valorPendente})`));
+
+  const total = rows.reduce((s, r) => s + Number(r.faturamento || 0), 0);
+  return rows
+    .filter(r => r.uf && r.uf !== 'EX') // excluir exportação
+    .map(r => ({
+      uf: r.uf!,
+      faturamento: Number(r.faturamento || 0),
+      volume: Number(r.volume || 0),
+      clientes: Number(r.clientes || 0),
+      percentual: total > 0 ? Math.round((Number(r.faturamento || 0) / total) * 1000) / 10 : 0,
+    }));
+}

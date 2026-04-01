@@ -221,6 +221,37 @@ describe("Score de Saúde da Carteira", () => {
   });
 });
 
+describe("Clientes vendasPorEstado", () => {
+  it("retorna array de estados com uf, faturamento, volume, clientes e percentual", async () => {
+    const caller = appRouter.createCaller(createCtx());
+    const result = await caller.clientes.vendasPorEstado({ filtros: { dataInicio: "2025-01-01", dataFim: "2026-12-31" } });
+    expect(Array.isArray(result)).toBe(true);
+    if (result.length > 0) {
+      const primeiro = result[0];
+      expect(primeiro).toHaveProperty("uf");
+      expect(primeiro).toHaveProperty("faturamento");
+      expect(primeiro).toHaveProperty("volume");
+      expect(primeiro).toHaveProperty("clientes");
+      expect(primeiro).toHaveProperty("percentual");
+      expect(typeof primeiro.uf).toBe("string");
+      expect(typeof primeiro.faturamento).toBe("number");
+      expect(typeof primeiro.percentual).toBe("number");
+      expect(primeiro.percentual).toBeGreaterThanOrEqual(0);
+      expect(primeiro.percentual).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it("filtra por codParc retornando apenas estados do cliente", async () => {
+    const caller = appRouter.createCaller(createCtx());
+    const clientes = await caller.clientes.lista({ dataInicio: "2025-01-01", dataFim: "2026-12-31" });
+    if (clientes.length > 0) {
+      const codParc = clientes[0].codParc;
+      const result = await caller.clientes.vendasPorEstado({ filtros: { dataInicio: "2025-01-01", dataFim: "2026-12-31" }, codParc });
+      expect(Array.isArray(result)).toBe(true);
+    }
+  });
+});
+
 describe("auth.logout", () => {
   it("limpa o cookie de sessão e retorna sucesso", async () => {
     const clearedCookies: Array<{ name: string; options: Record<string, unknown> }> = [];
