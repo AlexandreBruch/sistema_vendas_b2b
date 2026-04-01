@@ -269,11 +269,11 @@
 - [x] Substituir SegmentosBlock por ClientesTopBlock no Dashboard (ao lado do gráfico de Volume KG)
 
 ## Filtro de Período Customizado
-- [ ] Substituir campos de data livre (mm/dd/yyyy) por seletor de mês/ano de início e fim
-- [ ] Manter atalhos rápidos: Este mês, Próximos 3 meses, Este ano
-- [ ] Adicionar atalhos: Último mês, Últimos 3 meses, Últimos 6 meses, Último ano
-- [ ] Exibir label do período selecionado (ex: "Jan/2025 – Jun/2025")
-- [ ] Filtro de período propagado para todas as telas (Dashboard, Por Vendedor, Por Produto, Por Cliente)
+- [x] Substituir campos de data livre (mm/dd/yyyy) por seletor de mês/ano de início e fim
+- [x] Manter atalhos rápidos: 2026, 2025, 1º Sem 2026, 2º Sem 2026, Próximos 3 meses
+- [x] Exibir label do período selecionado (ex: "Ano 2026", "Jan/2025 – Jun/2025")
+- [x] Filtro de período propagado para todas as telas (Dashboard, Por Vendedor, Por Produto, Por Cliente)
+- [x] Padrão inicial: Ano 2026 em todas as telas ao abrir o sistema
 
 ## Filtro de Período Customizado
 - [x] Substituir campos de data livre por seletor de mês/ano de início e fim (dropdowns)
@@ -282,3 +282,9 @@
 - [x] Label de período ativo exibido no cabeçalho dos filtros
 - [x] Botão "Limpar filtros" restaura o padrão 2026 (não limpa completamente)
 - [x] Filtro propagado para Dashboard, Por Vendedor, Por Produto, Por Cliente
+
+## Comparativo Ano Anterior nos Gráficos
+- [x] Criar endpoint dashboard.evolucaoMensalAnoAnterior retornando totais mensais do ano anterior aos filtros ativos
+- [x] Adicionar linha pontilhada "Ano Anterior" no gráfico Evolução Mensal de Faturamento
+- [x] Adicionar linha pontilhada "Ano Anterior" no gráfico Evolução de Volume (kg)
+- [x] Tooltip atualizado para exibir valor do ano atual e do ano anterior lado a lado

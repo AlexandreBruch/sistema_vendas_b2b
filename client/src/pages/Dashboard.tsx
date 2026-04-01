@@ -11,6 +11,7 @@ import { formatCurrency, formatKg, formatNumber, formatMes, tipoReceitaLabel } f
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Legend, PieChart, Pie, Cell, LabelList,
+  Line, ComposedChart,
 } from "recharts";
 import {
   TrendingUp, Users, Package, DollarSign, Scale,
@@ -69,12 +70,14 @@ function KpiCard({ label, sub, value, icon: Icon, iconClass, loading, onClick }:
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
-  // Ordenar: Venda Firme, Forecast, Novo Projeto (inverso do stackId para exibição natural)
   const order = ["Venda Firme", "Forecast", "Novo Projeto"];
-  const sorted = [...payload].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+  // Separar séries do ano atual das do ano anterior
+  const seriesAtuais = payload.filter((p: any) => p.name !== "Ano Anterior");
+  const antEntry = payload.find((p: any) => p.name === "Ano Anterior");
+  const sorted = [...seriesAtuais].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
   const total = sorted.reduce((acc: number, p: any) => acc + (p.value ?? 0), 0);
   return (
-    <div className="bg-card border border-border rounded-xl px-4 py-3 shadow-2xl text-sm min-w-[220px]">
+    <div className="bg-card border border-border rounded-xl px-4 py-3 shadow-2xl text-sm min-w-[230px]">
       <p className="text-foreground font-semibold mb-3 text-xs uppercase tracking-wide">{label}</p>
       <div className="space-y-2">
         {sorted.map((p: any) => (
@@ -88,9 +91,18 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         ))}
       </div>
       <div className="border-t border-border mt-3 pt-2 flex items-center justify-between">
-        <span className="text-muted-foreground text-xs font-medium">Total</span>
+        <span className="text-muted-foreground text-xs font-medium">Total Atual</span>
         <span className="font-bold text-foreground text-sm tabular-nums">{formatCurrency(total)}</span>
       </div>
+      {antEntry != null && antEntry.value != null && (
+        <div className="border-t border-dashed border-border/60 mt-2 pt-2 flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <div className="w-5 h-0 border-t-2 border-dashed" style={{ borderColor: antEntry.color }} />
+            <span className="text-muted-foreground text-xs">Ano Anterior</span>
+          </div>
+          <span className="text-muted-foreground text-xs tabular-nums">{formatCurrency(antEntry.value)}</span>
+        </div>
+      )}
     </div>
   );
 };
@@ -394,11 +406,20 @@ export default function Dashboard() {
   const { data: segmentosData, isLoading: loadingSegmentos } = trpc.dashboard.segmentos.useQuery(filtrosCombinados);
   const { data: projetosData } = trpc.dashboard.projetos.useQuery(filtrosCombinados);
   const { data: clientesTopData } = trpc.dashboard.clientesTop.useQuery(filtrosCombinados);
+  const { data: evolucaoAnt } = trpc.dashboard.evolucaoMensalAnoAnterior.useQuery(filtrosCombinados);
+
+  // Mapa do ano anterior: mesAlinhado (YYYY-MM do ano atual) → { fatAnt, volAnt }
+  const antMap = new Map<string, { fatAnt: number; volAnt: number }>();
+  (evolucaoAnt ?? []).forEach((r) => {
+    const key = r.mesAlinhado ?? r.mes ?? "";
+    antMap.set(key, { fatAnt: Number(r.faturamento), volAnt: Number(r.volume) });
+  });
 
   const evolucaoFormatada = (evolucao ?? []).map((e) => {
     const vf = Number(e.vendaFirme);
     const fc = Number(e.forecast);
     const np = Number(e.novoProjeto);
+    const ant = antMap.get(e.mes ?? "");
     return {
       ...e,
       mesLabel: formatMes(e.mes ?? ""),
@@ -408,6 +429,8 @@ export default function Dashboard() {
       forecast: fc,
       novoProjeto: np,
       total: vf + fc + np,
+      fatAnt: ant?.fatAnt ?? null,
+      volAnt: ant?.volAnt ?? null,
     };
   });
 
@@ -607,7 +630,7 @@ export default function Dashboard() {
               <div className="h-64 flex items-center justify-center text-muted-foreground text-sm">Sem dados no período</div>
             ) : (
               <ResponsiveContainer width="100%" height={260}>
-                <BarChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }} onClick={handleBarClick} style={{ cursor: "pointer" }} barCategoryGap="25%">
+                <ComposedChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }} onClick={handleBarClick} style={{ cursor: "pointer" }} barCategoryGap="25%">
                   <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" vertical={false} />
                   <XAxis dataKey="mesLabel" tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
@@ -623,7 +646,19 @@ export default function Dashboard() {
                       formatter={(v: number) => v > 0 ? `R$${(v / 1000).toFixed(0)}k` : ""}
                     />
                   </Bar>
-                </BarChart>
+                  {evolucaoAnt && evolucaoAnt.length > 0 && (
+                    <Line
+                      dataKey="fatAnt"
+                      name="Ano Anterior"
+                      stroke="oklch(0.75 0.012 265)"
+                      strokeWidth={1.5}
+                      strokeDasharray="5 4"
+                      dot={false}
+                      activeDot={{ r: 4, fill: "oklch(0.75 0.012 265)" }}
+                      connectNulls
+                    />
+                  )}
+                </ComposedChart>
               </ResponsiveContainer>
             )}
           </CardContent>
@@ -696,11 +731,18 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent className="px-3 pb-3">
               <ResponsiveContainer width="100%" height={220}>
-                <BarChart data={evolucaoFormatada} margin={{ top: 22, right: 10, left: 0, bottom: 5 }} onClick={handleBarClick} style={{ cursor: "pointer" }} barCategoryGap="25%">
+                <ComposedChart data={evolucaoFormatada} margin={{ top: 22, right: 10, left: 0, bottom: 5 }} onClick={handleBarClick} style={{ cursor: "pointer" }} barCategoryGap="25%">
                   <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" vertical={false} />
                   <XAxis dataKey="mesLabel" tick={{ fontSize: 10, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontSize: 10, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}t`} width={32} />
-                  <Tooltip formatter={(v: any) => formatKg(v)} contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12 }} />
+                  <Tooltip
+                    formatter={(v: any, name: string) => [
+                      name === "Ano Anterior" ? formatKg(v) : formatKg(v),
+                      name,
+                    ]}
+                    contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12 }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 11, color: "oklch(0.52 0.012 265)" }} />
                   <Bar dataKey="volume" name="Volume (kg)" fill={CHART_COLORS[0]} radius={[4, 4, 0, 0]} maxBarSize={40}>
                     <LabelList
                       dataKey="volume"
@@ -709,7 +751,19 @@ export default function Dashboard() {
                       formatter={(v: number) => v > 0 ? `${(v / 1000).toFixed(1)}t` : ""}
                     />
                   </Bar>
-                </BarChart>
+                  {evolucaoAnt && evolucaoAnt.length > 0 && (
+                    <Line
+                      dataKey="volAnt"
+                      name="Ano Anterior"
+                      stroke="oklch(0.75 0.012 265)"
+                      strokeWidth={1.5}
+                      strokeDasharray="5 4"
+                      dot={false}
+                      activeDot={{ r: 4, fill: "oklch(0.75 0.012 265)" }}
+                      connectNulls
+                    />
+                  )}
+                </ComposedChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>

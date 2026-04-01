@@ -162,6 +162,48 @@ export async function getEvolucaoMensal(f: FiltrosGlobais) {
     .orderBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`);
 }
 
+/** Retorna a evolução mensal do ANO ANTERIOR ao período dos filtros.
+ * Desloca dataInicio e dataFim 1 ano para trás, mantendo os demais filtros. */
+export async function getEvolucaoMensalAnoAnterior(f: FiltrosGlobais) {
+  const db = await getDb();
+  if (!db) return [];
+
+  // Calcular datas do ano anterior
+  const shiftYear = (iso?: string, delta = -1) => {
+    if (!iso) return undefined;
+    const d = new Date(iso + "T00:00:00Z");
+    d.setUTCFullYear(d.getUTCFullYear() + delta);
+    return d.toISOString().split("T")[0];
+  };
+
+  const fAnt: FiltrosGlobais = {
+    ...f,
+    dataInicio: shiftYear(f.dataInicio),
+    dataFim: shiftYear(f.dataFim),
+  };
+  const where = buildWhere(fAnt);
+
+  const rows = await db
+    .select({
+      mes: sql<string>`DATE_FORMAT(${fatoVendas.dtPrevEntregaEmbarque}, '%Y-%m')`,
+      faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
+      volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
+    })
+    .from(fatoVendas)
+    .where(where)
+    .groupBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`)
+    .orderBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`);
+
+  // Normalizar: trocar o ano de volta para o ano do período atual, para alinhar no eixo X
+  const anoAtual = f.dataInicio ? new Date(f.dataInicio + "T00:00:00Z").getUTCFullYear() : null;
+  return rows.map((r) => ({
+    ...r,
+    // mes original é YYYY-MM do ano anterior; substituímos o ano pelo atual para alinhar no gráfico
+    mesAlinhado: anoAtual && r.mes ? `${anoAtual}-${r.mes.split("-")[1]}` : r.mes,
+    mesOriginal: r.mes,
+  }));
+}
+
 export async function getKpisPorTipoReceita(f: FiltrosGlobais) {
   const db = await getDb();
   if (!db) return [];

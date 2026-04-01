@@ -58,6 +58,20 @@ describe("Dashboard KPIs", () => {
     expect(Array.isArray(result)).toBe(true);
   });
 
+  it("retorna evolução mensal do ano anterior", async () => {
+    const caller = appRouter.createCaller(createCtx());
+    const result = await caller.dashboard.evolucaoMensalAnoAnterior({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });
+    expect(Array.isArray(result)).toBe(true);
+    if (result.length > 0) {
+      expect(result[0]).toHaveProperty("mes");
+      expect(result[0]).toHaveProperty("faturamento");
+      expect(result[0]).toHaveProperty("volume");
+      expect(result[0]).toHaveProperty("mesAlinhado");
+      // mesAlinhado deve ter o ano atual (2026), não o anterior (2025)
+      expect(result[0].mesAlinhado).toMatch(/^2026-/);
+    }
+  });
+
   it("retorna KPIs por tipo de receita", async () => {
     const caller = appRouter.createCaller(createCtx());
     const result = await caller.dashboard.kpisPorTipo({});
