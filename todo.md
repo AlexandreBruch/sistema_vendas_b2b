@@ -263,3 +263,7 @@
 - [x] Filtros com multi-seleção em todos os campos
 - [x] Tela sempre preenchida: dados consolidados quando nenhum produto filtrado, dados do produto quando filtrado
 - [x] Melhorar cores do gráfico Top 10 Produtos por Faturamento (cores mais visíveis)
+
+## Dashboard — Substituir Representatividade por Segmento por Representatividade por Cliente
+- [ ] Criar endpoint dashboard.clientesRepresentatividade retornando top clientes por faturamento com volume e %
+- [ ] Substituir SegmentosBlock por ClientesBlock no Dashboard (ao lado do gráfico de Volume KG)

@@ -320,6 +320,60 @@ function ProjetosBlock({ data }: { data: { projeto: string | null; faturamento: 
   );
 }
 
+// ─── Bloco de Top Clientes ─────────────────────────────────────────────────
+const CLI_COLORS = [
+  "oklch(0.62 0.18 250)",  // azul
+  "oklch(0.65 0.20 145)",  // verde
+  "oklch(0.82 0.18 85)",   // amarelo
+  "oklch(0.72 0.22 310)",  // roxo
+  "oklch(0.65 0.22 25)",   // vermelho
+  "oklch(0.70 0.18 195)",  // ciano
+  "oklch(0.68 0.16 30)",   // laranja
+  "oklch(0.60 0.14 280)",  // índigo
+  "oklch(0.72 0.20 60)",   // âmbar
+  "oklch(0.66 0.18 165)",  // esmeralda
+];
+
+function ClientesTopBlock({ data }: { data: { razaoSocial: string; faturamento: number; volume: number; produtos: number }[] }) {
+  const totalFat = data.reduce((s, r) => s + Number(r.faturamento), 0);
+  const top = data.slice(0, 10);
+  return (
+    <Card className="border border-border bg-card">
+      <CardHeader className="pb-2 pt-4 px-5">
+        <CardTitle className="text-sm font-semibold text-foreground">Top Clientes por Faturamento</CardTitle>
+      </CardHeader>
+      <CardContent className="px-5 pb-4">
+        <div className="space-y-2.5">
+          {top.map((cli, i) => {
+            const fat = Number(cli.faturamento);
+            const pct = totalFat > 0 ? (fat / totalFat) * 100 : 0;
+            const color = CLI_COLORS[i % CLI_COLORS.length];
+            const label = cli.razaoSocial || "Cliente";
+            return (
+              <div key={i} className="space-y-1">
+                <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-2 h-2 rounded-full shrink-0" style={{ background: color }} />
+                    <span className="font-medium text-foreground truncate max-w-[130px]" title={label}>{label}</span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0 ml-2">
+                    <span className="text-muted-foreground tabular-nums text-[10px]">{formatKg(Number(cli.volume))}</span>
+                    <span className="font-semibold text-foreground tabular-nums">{formatCurrency(fat)}</span>
+                    <span className="text-[11px] font-bold tabular-nums w-9 text-right" style={{ color }}>{pct.toFixed(1)}%</span>
+                  </div>
+                </div>
+                <div className="h-1 rounded-full bg-muted overflow-hidden">
+                  <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: color }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 // ─── Dashboard Principal ─────────────────────────────────────────────────────────────────────────────────
 export default function Dashboard() {
   const [, navigate] = useLocation();
@@ -339,6 +393,7 @@ export default function Dashboard() {
   const { data: totalVendas } = trpc.dashboard.totalVendas.useQuery();
   const { data: segmentosData, isLoading: loadingSegmentos } = trpc.dashboard.segmentos.useQuery(filtrosCombinados);
   const { data: projetosData } = trpc.dashboard.projetos.useQuery(filtrosCombinados);
+  const { data: clientesTopData } = trpc.dashboard.clientesTop.useQuery(filtrosCombinados);
 
   const evolucaoFormatada = (evolucao ?? []).map((e) => {
     const vf = Number(e.vendaFirme);
@@ -640,8 +695,8 @@ export default function Dashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent className="px-3 pb-3">
-              <ResponsiveContainer width="100%" height={160}>
-                <BarChart data={evolucaoFormatada} margin={{ top: 18, right: 10, left: 0, bottom: 5 }} onClick={handleBarClick} style={{ cursor: "pointer" }} barCategoryGap="25%">
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={evolucaoFormatada} margin={{ top: 22, right: 10, left: 0, bottom: 5 }} onClick={handleBarClick} style={{ cursor: "pointer" }} barCategoryGap="25%">
                   <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" vertical={false} />
                   <XAxis dataKey="mesLabel" tick={{ fontSize: 10, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontSize: 10, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}t`} width={32} />
@@ -658,23 +713,15 @@ export default function Dashboard() {
               </ResponsiveContainer>
             </CardContent>
           </Card>
-          {!loadingSegmentos && segmentosData && segmentosData.length > 0 && (
-            <Card className="border border-border bg-card">
-              <CardHeader className="pb-2 pt-4 px-5">
-                <CardTitle className="text-sm font-semibold text-foreground">Representatividade por Segmento</CardTitle>
-              </CardHeader>
-              <CardContent className="px-5 pb-4">
-                <SegmentosBlock
-                  data={segmentosData.map((s) => ({
-                    ...s,
-                    faturamento: Number(s.faturamento),
-                    volume: Number(s.volume),
-                    clientes: Number(s.clientes),
-                    produtos: Number(s.produtos),
-                  }))}
-                />
-              </CardContent>
-            </Card>
+          {clientesTopData && clientesTopData.length > 0 && (
+            <ClientesTopBlock
+              data={clientesTopData.map((c) => ({
+                razaoSocial: c.razaoSocial ?? "Cliente",
+                faturamento: Number(c.faturamento),
+                volume: Number(c.volume),
+                produtos: Number(c.produtos),
+              }))}
+            />
           )}
         </div>
       )}
