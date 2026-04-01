@@ -10,7 +10,7 @@ import FiltrosGlobais, { Filtros } from "@/components/FiltrosGlobais";
 import { formatCurrency, formatKg, formatNumber, formatMes, tipoReceitaLabel } from "@/lib/utils";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, Legend, PieChart, Pie, Cell,
+  ResponsiveContainer, Legend, PieChart, Pie, Cell, LabelList,
 } from "recharts";
 import {
   TrendingUp, Users, Package, DollarSign, Scale,
@@ -340,15 +340,21 @@ export default function Dashboard() {
   const { data: segmentosData, isLoading: loadingSegmentos } = trpc.dashboard.segmentos.useQuery(filtrosCombinados);
   const { data: projetosData } = trpc.dashboard.projetos.useQuery(filtrosCombinados);
 
-  const evolucaoFormatada = (evolucao ?? []).map((e) => ({
-    ...e,
-    mesLabel: formatMes(e.mes ?? ""),
-    faturamento: Number(e.faturamento),
-    volume: Number(e.volume),
-    vendaFirme: Number(e.vendaFirme),
-    forecast: Number(e.forecast),
-    novoProjeto: Number(e.novoProjeto),
-  }));
+  const evolucaoFormatada = (evolucao ?? []).map((e) => {
+    const vf = Number(e.vendaFirme);
+    const fc = Number(e.forecast);
+    const np = Number(e.novoProjeto);
+    return {
+      ...e,
+      mesLabel: formatMes(e.mes ?? ""),
+      faturamento: Number(e.faturamento),
+      volume: Number(e.volume),
+      vendaFirme: vf,
+      forecast: fc,
+      novoProjeto: np,
+      total: vf + fc + np,
+    };
+  });
 
   const TIPO_COLOR_MAP: Record<string, string> = {
     VENDA_FIRME:  COLOR_VENDA_FIRME,
@@ -554,7 +560,14 @@ export default function Dashboard() {
                   <Legend wrapperStyle={{ fontSize: 12, color: "oklch(0.52 0.012 265)" }} />
                   <Bar dataKey="novoProjeto" name="Novo Projeto" fill={COLOR_NOVO_PROJETO} stackId="fat" maxBarSize={48} />
                   <Bar dataKey="forecast" name="Forecast" fill={COLOR_FORECAST} stackId="fat" maxBarSize={48} />
-                  <Bar dataKey="vendaFirme" name="Venda Firme" fill={COLOR_VENDA_FIRME} stackId="fat" radius={[4, 4, 0, 0]} maxBarSize={48} />
+                  <Bar dataKey="vendaFirme" name="Venda Firme" fill={COLOR_VENDA_FIRME} stackId="fat" radius={[4, 4, 0, 0]} maxBarSize={48}>
+                    <LabelList
+                      dataKey="total"
+                      position="top"
+                      style={{ fontSize: 10, fill: "oklch(0.75 0.012 265)", fontWeight: 500 }}
+                      formatter={(v: number) => v > 0 ? `R$${(v / 1000).toFixed(0)}k` : ""}
+                    />
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -616,55 +629,59 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {/* Volume mensal — clique filtra pelo mês */}
+      {/* Volume mensal + Segmentos lado a lado */}
       {evolucaoFormatada.length > 0 && (
-        <Card className="border border-border bg-card">
-          <CardHeader className="pb-2 pt-5 px-5">
-            <CardTitle className="text-sm font-semibold text-foreground">
-              Evolução de Volume (kg)
-              <span className="text-[10px] text-muted-foreground font-normal ml-2">· clique em uma barra para filtrar pelo mês</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="px-3 pb-4">
-            <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }} onClick={handleBarClick} style={{ cursor: "pointer" }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
-                <XAxis dataKey="mesLabel" tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}t`} />
-                <Tooltip formatter={(v: any) => formatKg(v)} contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12 }} />
-                <Bar dataKey="volume" name="Volume (kg)" fill={CHART_COLORS[0]} radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Representatividade por Segmento e Projeto — últimos blocos */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {!loadingSegmentos && segmentosData && segmentosData.length > 0 && (
-          <Card className="border border-border bg-card">
-            <CardHeader className="pb-2 pt-5 px-5">
-              <CardTitle className="text-sm font-semibold text-foreground">Representatividade por Segmento</CardTitle>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <Card className="lg:col-span-2 border border-border bg-card">
+            <CardHeader className="pb-2 pt-4 px-5">
+              <CardTitle className="text-sm font-semibold text-foreground">
+                Evolução de Volume (kg)
+                <span className="text-[10px] text-muted-foreground font-normal ml-2">· clique em uma barra para filtrar pelo mês</span>
+              </CardTitle>
             </CardHeader>
-            <CardContent className="px-5 pb-5">
-              <SegmentosBlock
-                data={segmentosData.map((s) => ({
-                  ...s,
-                  faturamento: Number(s.faturamento),
-                  volume: Number(s.volume),
-                  clientes: Number(s.clientes),
-                  produtos: Number(s.produtos),
-                }))}
-              />
+            <CardContent className="px-3 pb-3">
+              <ResponsiveContainer width="100%" height={160}>
+                <BarChart data={evolucaoFormatada} margin={{ top: 18, right: 10, left: 0, bottom: 5 }} onClick={handleBarClick} style={{ cursor: "pointer" }} barCategoryGap="25%">
+                  <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" vertical={false} />
+                  <XAxis dataKey="mesLabel" tick={{ fontSize: 10, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 10, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}t`} width={32} />
+                  <Tooltip formatter={(v: any) => formatKg(v)} contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12 }} />
+                  <Bar dataKey="volume" name="Volume (kg)" fill={CHART_COLORS[0]} radius={[4, 4, 0, 0]} maxBarSize={40}>
+                    <LabelList
+                      dataKey="volume"
+                      position="top"
+                      style={{ fontSize: 9, fill: "oklch(0.70 0.012 265)", fontWeight: 500 }}
+                      formatter={(v: number) => v > 0 ? `${(v / 1000).toFixed(1)}t` : ""}
+                    />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
             </CardContent>
           </Card>
-        )}
-        {projetosData && projetosData.length > 0 && (
-          <ProjetosBlock data={projetosData.map((p) => ({ ...p, faturamento: Number(p.faturamento), volume: Number(p.volume), clientes: Number(p.clientes) }))} />
-        )}
-      </div>
-
-      {/* Modal de Drill-Down */}
+          {!loadingSegmentos && segmentosData && segmentosData.length > 0 && (
+            <Card className="border border-border bg-card">
+              <CardHeader className="pb-2 pt-4 px-5">
+                <CardTitle className="text-sm font-semibold text-foreground">Representatividade por Segmento</CardTitle>
+              </CardHeader>
+              <CardContent className="px-5 pb-4">
+                <SegmentosBlock
+                  data={segmentosData.map((s) => ({
+                    ...s,
+                    faturamento: Number(s.faturamento),
+                    volume: Number(s.volume),
+                    clientes: Number(s.clientes),
+                    produtos: Number(s.produtos),
+                  }))}
+                />
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
+      {/* Representatividade por Projeto */}
+      {projetosData && projetosData.length > 0 && (
+        <ProjetosBlock data={projetosData.map((p) => ({ ...p, faturamento: Number(p.faturamento), volume: Number(p.volume), clientes: Number(p.clientes) }))} />
+      )}
       <DrillDownModal
         open={!!drillDownTipo}
         onClose={() => setDrillDownTipo(null)}

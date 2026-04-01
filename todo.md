@@ -244,3 +244,22 @@
 
 ## Modal Detalhamento — Colunas Visíveis
 - [x] Garantir que Faturamento e Volume (kg) apareçam visivelmente na tabela (ao lado de Grupo), removendo colunas menos prioritárias se necessário para caber na tela
+
+## Melhorias Multi-tela (Sprint 2)
+
+### Dashboard Executivo
+- [x] Filtros com multi-seleção: mercado, vendedor, projeto, grupo, tipo de receita
+- [x] Rótulos de dados nas colunas do gráfico Evolução Mensal de Faturamento
+- [x] Reduzir comprimento da tabela Evolução de Volume (KG) e incluir rótulos de dados
+- [x] Mover Representatividade por Segmento para ao lado de Evolução de Volume (KG)
+- [x] Trocar cor da Representatividade por Projeto para cor mais neutra
+
+### Análise por Vendedor
+- [x] Filtros com multi-seleção em todos os campos
+- [x] Reduzir largura das colunas do gráfico Comparativo de Faturamento por Vendedor
+- [x] Incluir rótulos de dados no gráfico Comparativo de Faturamento por Vendedor
+
+### Análise por Produto
+- [x] Filtros com multi-seleção em todos os campos
+- [x] Tela sempre preenchida: dados consolidados quando nenhum produto filtrado, dados do produto quando filtrado
+- [x] Melhorar cores do gráfico Top 10 Produtos por Faturamento (cores mais visíveis)

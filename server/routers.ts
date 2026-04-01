@@ -18,6 +18,7 @@ import {
   getMixCliente,
   getPerformanceProdutos,
   getEvolucaoProduto,
+  getEvolucaoProdutosConsolidada,
   getPerformanceSegmentos,
   getProjetoRepresentatividade,
   getEvolucaoSegmento,
@@ -48,14 +49,22 @@ import { invokeLLM } from "./_core/llm";
 import { processarExcel } from "./excel-processor";
 
 const filtrosSchema = z.object({
+  // Multi-select arrays (preferred)
+  mercados: z.array(z.string()).optional(),
+  vendedores: z.array(z.string()).optional(),
+  projetos: z.array(z.string()).optional(),
+  gruposProduto: z.array(z.string()).optional(),
+  tiposReceita: z.array(z.string()).optional(),
+  // Single-select legacy (fallback)
   mercado: z.string().optional(),
   vendedor: z.string().optional(),
   projeto: z.string().optional(),
+  grupoProduto: z.string().optional(),
+  tipoReceita: z.string().optional(),
+  // Date range
   dataInicio: z.string().optional(),
   dataFim: z.string().optional(),
   codParc: z.number().optional(),
-  grupoProduto: z.string().optional(),
-  tipoReceita: z.string().optional(),
 });
 
 export const appRouter = router({
@@ -116,6 +125,7 @@ export const appRouter = router({
     evolucao: publicProcedure.input(z.object({ codProduto: z.number(), filtros: filtrosSchema.optional() })).query(({ input }) =>
       getEvolucaoProduto(input.codProduto, input.filtros ?? {})
     ),
+    evolucaoConsolidada: publicProcedure.input(filtrosSchema).query(({ input }) => getEvolucaoProdutosConsolidada(input)),
   }),
 
   // ─── Segmentos ──────────────────────────────────────────────────────────────

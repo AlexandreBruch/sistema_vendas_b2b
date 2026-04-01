@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import FiltrosGlobais, { Filtros } from "@/components/FiltrosGlobais";
 import { formatCurrency, formatKg, formatNumber, formatMes } from "@/lib/utils";
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Legend,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Legend, LabelList,
 } from "recharts";
 import { Users, TrendingUp, ChevronRight, X } from "lucide-react";
 
@@ -348,9 +348,16 @@ export default function Vendedores() {
                 <YAxis tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
                 <Tooltip formatter={(v: any) => formatCurrency(v)} contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: 12 }} />
                 <Legend />
-                <Bar dataKey="Venda Firme"  stackId="a" fill={COR_VENDA_FIRME}  radius={[0, 0, 0, 0]} />
-                <Bar dataKey="Forecast"     stackId="a" fill={COR_FORECAST}     radius={[0, 0, 0, 0]} />
-                <Bar dataKey="Novo Projeto" stackId="a" fill={COR_NOVO_PROJETO} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Venda Firme"  stackId="a" fill={COR_VENDA_FIRME}  radius={[0, 0, 0, 0]} maxBarSize={32} />
+                <Bar dataKey="Forecast"     stackId="a" fill={COR_FORECAST}     radius={[0, 0, 0, 0]} maxBarSize={32} />
+                <Bar dataKey="Novo Projeto" stackId="a" fill={COR_NOVO_PROJETO} radius={[4, 4, 0, 0]} maxBarSize={32}>
+                  <LabelList
+                    valueAccessor={(entry: any) => (entry["Venda Firme"] ?? 0) + (entry["Forecast"] ?? 0) + (entry["Novo Projeto"] ?? 0)}
+                    position="top"
+                    style={{ fontSize: 9, fill: "oklch(0.70 0.012 265)", fontWeight: 500 }}
+                    formatter={(v: number) => v > 0 ? `R$${(v / 1000).toFixed(0)}k` : ""}
+                  />
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </CardContent>

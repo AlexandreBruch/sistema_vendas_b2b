@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, dimCliente, dimProduto, dimVendedor, fatoVendas, insights, uploads, users, tasks, chatMessages, InsertTask } from "../drizzle/schema";
 import { ENV } from "./_core/env";
@@ -60,28 +60,46 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// ─── Filtros helpers ──────────────────────────────────────────────────────────
+// ─── // ─── Filtros helpers ────────────────────────────────────────────
 export interface FiltrosGlobais {
+  // Multi-select (preferred)
+  mercados?: string[];
+  vendedores?: string[];
+  projetos?: string[];
+  gruposProduto?: string[];
+  tiposReceita?: string[];
+  // Single-select legacy (fallback)
   mercado?: string;
   vendedor?: string;
   projeto?: string;
+  grupoProduto?: string;
+  tipoReceita?: string;
+  // Date range
   dataInicio?: string;
   dataFim?: string;
   codParc?: number;
-  grupoProduto?: string;
-  tipoReceita?: string;
 }
-
 function buildWhere(f: FiltrosGlobais) {
   const conds = [];
-  if (f.mercado) conds.push(eq(fatoVendas.mercadoVendas, f.mercado));
-  if (f.vendedor) conds.push(eq(fatoVendas.nomeVendedor, f.vendedor));
-  if (f.projeto) conds.push(eq(fatoVendas.projeto, f.projeto));
+  // Multi-select takes precedence over single-select
+  const mercados = f.mercados?.length ? f.mercados : (f.mercado ? [f.mercado] : []);
+  const vendedores = f.vendedores?.length ? f.vendedores : (f.vendedor ? [f.vendedor] : []);
+  const projetos = f.projetos?.length ? f.projetos : (f.projeto ? [f.projeto] : []);
+  const grupos = f.gruposProduto?.length ? f.gruposProduto : (f.grupoProduto ? [f.grupoProduto] : []);
+  const tipos = f.tiposReceita?.length ? f.tiposReceita : (f.tipoReceita ? [f.tipoReceita] : []);
+  if (mercados.length === 1) conds.push(eq(fatoVendas.mercadoVendas, mercados[0]));
+  else if (mercados.length > 1) conds.push(inArray(fatoVendas.mercadoVendas, mercados));
+  if (vendedores.length === 1) conds.push(eq(fatoVendas.nomeVendedor, vendedores[0]));
+  else if (vendedores.length > 1) conds.push(inArray(fatoVendas.nomeVendedor, vendedores));
+  if (projetos.length === 1) conds.push(eq(fatoVendas.projeto, projetos[0]));
+  else if (projetos.length > 1) conds.push(inArray(fatoVendas.projeto, projetos));
+  if (grupos.length === 1) conds.push(eq(fatoVendas.grupoProduto, grupos[0]));
+  else if (grupos.length > 1) conds.push(inArray(fatoVendas.grupoProduto, grupos));
+  if (tipos.length === 1) conds.push(eq(fatoVendas.tipoReceita, tipos[0] as any));
+  else if (tipos.length > 1) conds.push(inArray(fatoVendas.tipoReceita, tipos as any[]));
   if (f.dataInicio) conds.push(sql`${fatoVendas.dtPrevEntregaEmbarque} >= ${f.dataInicio}`);
   if (f.dataFim) conds.push(sql`${fatoVendas.dtPrevEntregaEmbarque} <= ${f.dataFim}`);
   if (f.codParc) conds.push(eq(fatoVendas.codParc, f.codParc));
-  if (f.grupoProduto) conds.push(eq(fatoVendas.grupoProduto, f.grupoProduto));
-  if (f.tipoReceita) conds.push(eq(fatoVendas.tipoReceita, f.tipoReceita as any));
   return conds.length > 0 ? and(...conds) : undefined;
 }
 
@@ -375,6 +393,24 @@ export async function getEvolucaoProduto(codProduto: number, f: FiltrosGlobais) 
 }
 
 // ─── Segmentos ────────────────────────────────────────────────────────────────
+
+// ─── Evolução Consolidada de Produtos ────────────────────────────────────────
+export async function getEvolucaoProdutosConsolidada(f: FiltrosGlobais) {
+  const db = await getDb();
+  if (!db) return [];
+  const where = buildWhere(f);
+  return db
+    .select({
+      mes: sql<string>`DATE_FORMAT(${fatoVendas.dtPrevEntregaEmbarque}, '%Y-%m')`,
+      faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
+      volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
+      clientes: sql<number>`COUNT(DISTINCT ${fatoVendas.codParc})`,
+    })
+    .from(fatoVendas)
+    .where(where)
+    .groupBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`)
+    .orderBy(sql`DATE_FORMAT(dt_prev_entrega_embarque, '%Y-%m')`);
+}
 export async function getPerformanceSegmentos(f: FiltrosGlobais) {
   const db = await getDb();
   if (!db) return [];

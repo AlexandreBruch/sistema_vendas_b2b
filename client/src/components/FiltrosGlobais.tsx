@@ -1,16 +1,22 @@
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { X, SlidersHorizontal, Calendar } from "lucide-react";
+import MultiSelect from "@/components/MultiSelect";
 
 export interface Filtros {
-  mercado?: string;
-  vendedor?: string;
-  projeto?: string;
+  mercados?: string[];
+  vendedores?: string[];
+  projetos?: string[];
   dataInicio?: string;
   dataFim?: string;
   codParc?: number;
+  gruposProduto?: string[];
+  tiposReceita?: string[];
+  // Legacy single-value fields (kept for backward compat with some queries)
+  mercado?: string;
+  vendedor?: string;
+  projeto?: string;
   grupoProduto?: string;
   tipoReceita?: string;
 }
@@ -20,8 +26,6 @@ interface Props {
   onChange: (f: Filtros) => void;
   showTipoReceita?: boolean;
 }
-
-const TODOS = "__todos__";
 
 function toISO(d: Date) {
   return d.toISOString().split("T")[0];
@@ -58,19 +62,24 @@ const ATALHOS = [
   },
 ];
 
+const TIPOS_RECEITA = [
+  { value: "VENDA_FIRME", label: "Venda Firme" },
+  { value: "FORECAST", label: "Forecast" },
+  { value: "NOVO_PROJETO", label: "Novo Projeto" },
+];
+
 export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = true }: Props) {
   const { data: disponiveis } = trpc.filtros.disponiveis.useQuery();
 
-  const update = (key: keyof Filtros, value: string | number | undefined) => {
-    onChange({ ...filtros, [key]: value || undefined });
-  };
-
   const limpar = () => onChange({});
-  const temFiltros = Object.values(filtros).some((v) => v !== undefined && v !== "");
+  const temFiltros = Object.entries(filtros).some(([k, v]) => {
+    if (k === "codParc") return false;
+    if (Array.isArray(v)) return v.length > 0;
+    return v !== undefined && v !== "";
+  });
 
   const aplicarAtalho = (atalho: typeof ATALHOS[number]) => {
     const { dataInicio, dataFim } = atalho.get();
-    // Se já está ativo, limpa as datas (toggle)
     if (filtros.dataInicio === dataInicio && filtros.dataFim === dataFim) {
       onChange({ ...filtros, dataInicio: undefined, dataFim: undefined });
     } else {
@@ -98,66 +107,56 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
         )}
       </div>
 
-      {/* Row 1: Selects */}
+      {/* Row 1: Multi-selects */}
       <div className="flex items-center gap-2 flex-wrap">
-        <Select value={filtros.mercado ?? TODOS} onValueChange={(v) => update("mercado", v === TODOS ? undefined : v)}>
-          <SelectTrigger className="h-8 text-xs bg-background border-border flex-1 min-w-[120px] max-w-[180px]">
-            <SelectValue placeholder="Todos os mercados" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={TODOS}>Todos os mercados</SelectItem>
-            {disponiveis?.mercados?.map((m) => <SelectItem key={m} value={m!}>{m}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <MultiSelect
+          options={(disponiveis?.mercados ?? []).filter(Boolean) as string[]}
+          selected={filtros.mercados ?? []}
+          onChange={(vals) => onChange({ ...filtros, mercados: vals, mercado: vals[0] })}
+          placeholder="Todos os mercados"
+          className="flex-1 min-w-[130px] max-w-[200px]"
+        />
 
-        <Select value={filtros.vendedor ?? TODOS} onValueChange={(v) => update("vendedor", v === TODOS ? undefined : v)}>
-          <SelectTrigger className="h-8 text-xs bg-background border-border flex-1 min-w-[130px] max-w-[190px]">
-            <SelectValue placeholder="Todos os vendedores" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={TODOS}>Todos os vendedores</SelectItem>
-            {disponiveis?.vendedores?.map((v) => <SelectItem key={v} value={v!}>{v}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <MultiSelect
+          options={(disponiveis?.vendedores ?? []).filter(Boolean) as string[]}
+          selected={filtros.vendedores ?? []}
+          onChange={(vals) => onChange({ ...filtros, vendedores: vals, vendedor: vals[0] })}
+          placeholder="Todos os vendedores"
+          className="flex-1 min-w-[140px] max-w-[210px]"
+        />
 
-        <Select value={filtros.projeto ?? TODOS} onValueChange={(v) => update("projeto", v === TODOS ? undefined : v)}>
-          <SelectTrigger className="h-8 text-xs bg-background border-border flex-1 min-w-[120px] max-w-[180px]">
-            <SelectValue placeholder="Todos os projetos" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={TODOS}>Todos os projetos</SelectItem>
-            {disponiveis?.projetos?.map((p) => <SelectItem key={p} value={p!}>{p}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <MultiSelect
+          options={(disponiveis?.projetos ?? []).filter(Boolean) as string[]}
+          selected={filtros.projetos ?? []}
+          onChange={(vals) => onChange({ ...filtros, projetos: vals, projeto: vals[0] })}
+          placeholder="Todos os projetos"
+          className="flex-1 min-w-[130px] max-w-[190px]"
+        />
 
-        <Select value={filtros.grupoProduto ?? TODOS} onValueChange={(v) => update("grupoProduto", v === TODOS ? undefined : v)}>
-          <SelectTrigger className="h-8 text-xs bg-background border-border flex-1 min-w-[120px] max-w-[180px]">
-            <SelectValue placeholder="Todos os grupos" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={TODOS}>Todos os grupos</SelectItem>
-            {disponiveis?.grupos?.map((g) => <SelectItem key={g} value={g!}>{g}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <MultiSelect
+          options={(disponiveis?.grupos ?? []).filter(Boolean) as string[]}
+          selected={filtros.gruposProduto ?? []}
+          onChange={(vals) => onChange({ ...filtros, gruposProduto: vals, grupoProduto: vals[0] })}
+          placeholder="Todos os grupos"
+          className="flex-1 min-w-[130px] max-w-[190px]"
+        />
 
         {showTipoReceita && (
-          <Select value={filtros.tipoReceita ?? TODOS} onValueChange={(v) => update("tipoReceita", v === TODOS ? undefined : v)}>
-            <SelectTrigger className="h-8 text-xs bg-background border-border flex-1 min-w-[110px] max-w-[160px]">
-              <SelectValue placeholder="Todos os tipos" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={TODOS}>Todos os tipos</SelectItem>
-              <SelectItem value="VENDA_FIRME">Venda Firme</SelectItem>
-              <SelectItem value="FORECAST">Forecast</SelectItem>
-              <SelectItem value="NOVO_PROJETO">Novo Projeto</SelectItem>
-            </SelectContent>
-          </Select>
+          <MultiSelect
+            options={TIPOS_RECEITA.map((t) => t.label)}
+            selected={(filtros.tiposReceita ?? []).map((v) => TIPOS_RECEITA.find((t) => t.value === v)?.label ?? v)}
+            onChange={(labels) => {
+              const vals = labels.map((l) => TIPOS_RECEITA.find((t) => t.label === l)?.value ?? l);
+              onChange({ ...filtros, tiposReceita: vals, tipoReceita: vals[0] });
+            }}
+            placeholder="Todos os tipos"
+            className="flex-1 min-w-[120px] max-w-[170px]"
+          />
         )}
       </div>
 
       {/* Row 2: Atalhos de período + campos de data */}
       <div className="flex items-center gap-2 flex-wrap">
-        {/* Botões de atalho */}
         <div className="flex items-center gap-1.5">
           {ATALHOS.map((atalho) => {
             const ativo = isAtalhoAtivo(atalho);
@@ -177,17 +176,15 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
           })}
         </div>
 
-        {/* Separador */}
         <div className="w-px h-5 bg-border/60 mx-1 shrink-0" />
 
-        {/* Campos de data manual */}
         <div className="flex items-center gap-2">
           <Calendar className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
           <span className="text-[11px] text-muted-foreground/60 uppercase tracking-wider whitespace-nowrap">De</span>
           <Input
             type="date"
             value={filtros.dataInicio ?? ""}
-            onChange={(e) => update("dataInicio", e.target.value)}
+            onChange={(e) => onChange({ ...filtros, dataInicio: e.target.value || undefined })}
             className="h-7 text-xs bg-background border-border w-[130px]"
           />
         </div>
@@ -196,7 +193,7 @@ export default function FiltrosGlobais({ filtros, onChange, showTipoReceita = tr
           <Input
             type="date"
             value={filtros.dataFim ?? ""}
-            onChange={(e) => update("dataFim", e.target.value)}
+            onChange={(e) => onChange({ ...filtros, dataFim: e.target.value || undefined })}
             className="h-7 text-xs bg-background border-border w-[130px]"
           />
         </div>
