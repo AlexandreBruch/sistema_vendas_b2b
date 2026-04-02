@@ -651,23 +651,23 @@ export default function Dashboard() {
                     }`}
                     onClick={() => setTipoReceitaFiltro(isActive ? null : (k.tipoReceita ?? null))}
                   >
-                    <CardContent className="px-3 py-2">
-                      <div className="flex items-center justify-between mb-1.5">
-                        <Badge variant="secondary" className="text-[10px] font-semibold px-1.5 py-0">{tipoReceitaLabel(k.tipoReceita ?? "")}</Badge>
-                        <div className="flex items-center gap-1">
-                          <span className="text-[10px] text-muted-foreground">{formatNumber(k.clientes)} clientes</span>
-                          {isActive && <span className="text-[9px] text-[oklch(0.65_0.20_145)] font-semibold">●</span>}
-                        </div>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest leading-tight">
+                          {tipoReceitaLabel(k.tipoReceita ?? "")}
+                          {isActive && <span className="ml-1 text-[oklch(0.65_0.20_145)]">●</span>}
+                        </p>
+                        <button
+                          className="flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors group/det shrink-0"
+                          onClick={(e) => { e.stopPropagation(); setDrillDownTipo(k.tipoReceita ?? ""); }}
+                        >
+                          <BarChart2 className="w-3 h-3 group-hover/det:text-[oklch(0.65_0.20_145)] transition-colors" />
+                        </button>
                       </div>
                       <p className="text-sm font-bold text-foreground tracking-tight leading-none break-all">{formatCurrency(k.faturamento)}</p>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">{formatKg(k.volume)} · {formatNumber(k.registros)} reg.</p>
-                      <button
-                        className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors group/det"
-                        onClick={(e) => { e.stopPropagation(); setDrillDownTipo(k.tipoReceita ?? ""); }}
-                      >
-                        <BarChart2 className="w-3 h-3 group-hover/det:text-[oklch(0.65_0.20_145)] transition-colors" />
-                        <span className="group-hover/det:text-[oklch(0.65_0.20_145)] transition-colors">Detalhar</span>
-                      </button>
+                      <div className="flex items-center gap-2 mt-1.5">
+                        <p className="text-[10px] text-muted-foreground">{formatKg(k.volume)} · {formatNumber(k.clientes)} cli.</p>
+                      </div>
                     </CardContent>
                   </Card>
                 );
