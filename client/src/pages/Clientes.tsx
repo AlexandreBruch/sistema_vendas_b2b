@@ -305,7 +305,7 @@ export default function Clientes() {
         </Card>
 
         {/* Detalhes do cliente */}
-        <div className="lg:col-span-3 space-y-4">
+        <div className="lg:col-span-3 space-y-4 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 320px)' }}>
           {!clienteSelecionado ? (
             <>
               {/* KPIs Globais */}
