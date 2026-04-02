@@ -593,20 +593,20 @@ export default function Dashboard() {
                     <TrendingUp className="w-4 h-4" style={{ color: COLOR_ORCAMENTO }} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: COLOR_ORCAMENTO }}>Orçamento 2026</p>
-                    <div className="flex flex-wrap gap-4 mt-0.5 items-end">
+                    <p className="text-[11px] font-semibold uppercase tracking-widest" style={{ color: COLOR_ORCAMENTO }}>Orçamento 2026</p>
+                    <div className="flex flex-wrap gap-5 mt-1 items-end">
                       <div>
-                        <span className="text-base font-bold text-foreground">{formatCurrency(orcamentoKpis.faturamentoTotal)}</span>
-                        <span className="text-xs text-muted-foreground ml-1">faturamento</span>
+                        <span className="text-xl font-bold text-foreground">{formatCurrency(orcamentoKpis.faturamentoTotal)}</span>
+                        <span className="text-sm text-muted-foreground ml-1">faturamento</span>
                       </div>
                       <div>
-                        <span className="text-sm font-semibold text-foreground">{formatKg(orcamentoKpis.volumeTotal)}</span>
-                        <span className="text-xs text-muted-foreground ml-1">volume</span>
+                        <span className="text-lg font-semibold text-foreground">{formatKg(orcamentoKpis.volumeTotal)}</span>
+                        <span className="text-sm text-muted-foreground ml-1">volume</span>
                       </div>
                       <div>
-                        <span className="text-xs text-muted-foreground">{formatNumber(orcamentoKpis.clientesUnicos)} clientes</span>
+                        <span className="text-sm text-muted-foreground">{formatNumber(orcamentoKpis.clientesUnicos)} clientes</span>
                         <span className="mx-1.5 text-muted-foreground/30">·</span>
-                        <span className="text-xs text-muted-foreground">{formatNumber(orcamentoKpis.produtosUnicos)} produtos</span>
+                        <span className="text-sm text-muted-foreground">{formatNumber(orcamentoKpis.produtosUnicos)} produtos</span>
                       </div>
                     </div>
                   </div>
