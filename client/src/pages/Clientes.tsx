@@ -266,7 +266,7 @@ export default function Clientes() {
               />
             </div>
           </CardHeader>
-          <CardContent className="p-0 max-h-[600px] overflow-y-auto">
+          <CardContent className="p-0 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 320px)' }}>
             {isLoading ? (
               <div className="p-6 text-center text-muted-foreground text-sm">Carregando...</div>
             ) : clientesFiltrados.length === 0 ? (
