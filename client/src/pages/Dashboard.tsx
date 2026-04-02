@@ -584,9 +584,9 @@ export default function Dashboard() {
 
       {/* Card de Orçamento 2026 + Representatividade por Projeto na mesma linha */}
       {(orcamentoKpis || (projetosData && projetosData.length > 0)) && (
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-3 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
           {orcamentoKpis && (
-            <Card className="lg:col-span-3 border border-[oklch(0.55_0.18_55_/_0.35)] bg-[oklch(0.55_0.18_55_/_0.06)] !py-0 !gap-0">
+            <Card className="border border-[oklch(0.55_0.18_55_/_0.35)] bg-[oklch(0.55_0.18_55_/_0.06)] !py-0 !gap-0">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${COLOR_ORCAMENTO}22` }}>
@@ -622,7 +622,7 @@ export default function Dashboard() {
             </Card>
           )}
           {projetosData && projetosData.length > 0 && (
-            <div className="lg:col-span-2">
+            <div>
               <ProjetosBlock data={projetosData.map((p) => ({ ...p, faturamento: Number(p.faturamento), volume: Number(p.volume), clientes: Number(p.clientes) }))} />
             </div>
           )}
