@@ -582,42 +582,51 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* Card de Orçamento 2026 */}
-      {orcamentoKpis && (
-        <Card className="border border-[oklch(0.55_0.18_55_/_0.35)] bg-[oklch(0.55_0.18_55_/_0.06)] card-hover">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${COLOR_ORCAMENTO}22` }}>
-                <TrendingUp className="w-4 h-4" style={{ color: COLOR_ORCAMENTO }} />
-              </div>
-              <div className="flex-1">
-                <p className="text-[11px] font-semibold uppercase tracking-widest" style={{ color: COLOR_ORCAMENTO }}>Orçamento 2026</p>
-                <div className="flex flex-wrap gap-6 mt-0.5 items-end">
-                  <div>
-                    <span className="text-lg font-bold text-foreground">{formatCurrency(orcamentoKpis.faturamentoTotal)}</span>
-                    <span className="text-xs text-muted-foreground ml-1">faturamento</span>
+      {/* Card de Orçamento 2026 + Representatividade por Projeto na mesma linha */}
+      {(orcamentoKpis || (projetosData && projetosData.length > 0)) && (
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-3 items-start">
+          {orcamentoKpis && (
+            <Card className="lg:col-span-3 border border-[oklch(0.55_0.18_55_/_0.35)] bg-[oklch(0.55_0.18_55_/_0.06)] !py-0 !gap-0">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${COLOR_ORCAMENTO}22` }}>
+                    <TrendingUp className="w-4 h-4" style={{ color: COLOR_ORCAMENTO }} />
                   </div>
-                  <div>
-                    <span className="text-base font-semibold text-foreground">{formatKg(orcamentoKpis.volumeTotal)}</span>
-                    <span className="text-xs text-muted-foreground ml-1">volume</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: COLOR_ORCAMENTO }}>Orçamento 2026</p>
+                    <div className="flex flex-wrap gap-4 mt-0.5 items-end">
+                      <div>
+                        <span className="text-base font-bold text-foreground">{formatCurrency(orcamentoKpis.faturamentoTotal)}</span>
+                        <span className="text-xs text-muted-foreground ml-1">faturamento</span>
+                      </div>
+                      <div>
+                        <span className="text-sm font-semibold text-foreground">{formatKg(orcamentoKpis.volumeTotal)}</span>
+                        <span className="text-xs text-muted-foreground ml-1">volume</span>
+                      </div>
+                      <div>
+                        <span className="text-xs text-muted-foreground">{formatNumber(orcamentoKpis.clientesUnicos)} clientes</span>
+                        <span className="mx-1.5 text-muted-foreground/30">·</span>
+                        <span className="text-xs text-muted-foreground">{formatNumber(orcamentoKpis.produtosUnicos)} produtos</span>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <span className="text-sm text-muted-foreground">{formatNumber(orcamentoKpis.clientesUnicos)} clientes</span>
-                    <span className="mx-2 text-muted-foreground/30">·</span>
-                    <span className="text-sm text-muted-foreground">{formatNumber(orcamentoKpis.produtosUnicos)} produtos</span>
+                  <div className="hidden sm:flex flex-col items-end gap-1 shrink-0">
+                    <span className="text-[9px] text-muted-foreground">Linha pontilhada nos gráficos</span>
+                    <div className="flex items-center gap-1">
+                      <div className="w-6 border-t-2 border-dashed" style={{ borderColor: COLOR_ORCAMENTO }} />
+                      <span className="text-[9px]" style={{ color: COLOR_ORCAMENTO }}>Orçamento</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="hidden sm:flex flex-col items-end gap-1">
-                <span className="text-[10px] text-muted-foreground">Linha pontilhada nos gráficos</span>
-                <div className="flex items-center gap-1">
-                  <div className="w-8 border-t-2 border-dashed" style={{ borderColor: COLOR_ORCAMENTO }} />
-                  <span className="text-[10px]" style={{ color: COLOR_ORCAMENTO }}>Orçamento</span>
-                </div>
-              </div>
+              </CardContent>
+            </Card>
+          )}
+          {projetosData && projetosData.length > 0 && (
+            <div className="lg:col-span-2">
+              <ProjetosBlock data={projetosData.map((p) => ({ ...p, faturamento: Number(p.faturamento), volume: Number(p.volume), clientes: Number(p.clientes) }))} />
             </div>
-          </CardContent>
-        </Card>
+          )}
+        </div>
       )}
 
       {/* Camadas de Receita — clique no card filtra gráficos, link Detalhar abre modal */}
@@ -634,9 +643,9 @@ export default function Dashboard() {
         </div>
       )}
       {(kpisTipo && kpisTipo.filter((k) => k.tipoReceita !== "DEVOLUCAO").length > 0) && (
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-3 items-start">
-          {/* Cards compactos de tipo de receita — 3 colunas */}
-          <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-3" style={{alignItems: 'start'}}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3" style={{alignItems: 'start'}}>
+          {/* Cards compactos de tipo de receita */}
+          <div className="contents">
             {kpisTipo
               .filter((k) => k.tipoReceita !== "DEVOLUCAO")
               .map((k, i) => {
@@ -673,12 +682,6 @@ export default function Dashboard() {
                 );
               })}
           </div>
-          {/* Representatividade por Projeto ao lado — 2 colunas */}
-          {projetosData && projetosData.length > 0 && (
-            <div className="lg:col-span-2">
-              <ProjetosBlock data={projetosData.map((p) => ({ ...p, faturamento: Number(p.faturamento), volume: Number(p.volume), clientes: Number(p.clientes) }))} />
-            </div>
-          )}
         </div>
       )}
 
