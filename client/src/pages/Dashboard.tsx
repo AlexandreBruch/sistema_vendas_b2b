@@ -651,18 +651,18 @@ export default function Dashboard() {
                     }`}
                     onClick={() => setTipoReceitaFiltro(isActive ? null : (k.tipoReceita ?? null))}
                   >
-                    <CardContent className="p-3">
-                      <div className="flex items-center justify-between mb-2">
-                        <Badge variant="secondary" className="text-[10px] font-semibold px-1.5 py-0.5">{tipoReceitaLabel(k.tipoReceita ?? "")}</Badge>
+                    <CardContent className="px-3 py-2">
+                      <div className="flex items-center justify-between mb-1.5">
+                        <Badge variant="secondary" className="text-[10px] font-semibold px-1.5 py-0">{tipoReceitaLabel(k.tipoReceita ?? "")}</Badge>
                         <div className="flex items-center gap-1">
                           <span className="text-[10px] text-muted-foreground">{formatNumber(k.clientes)} clientes</span>
                           {isActive && <span className="text-[9px] text-[oklch(0.65_0.20_145)] font-semibold">●</span>}
                         </div>
                       </div>
                       <p className="text-sm font-bold text-foreground tracking-tight leading-none break-all">{formatCurrency(k.faturamento)}</p>
-                      <p className="text-[10px] text-muted-foreground mt-1">{formatKg(k.volume)} · {formatNumber(k.registros)} reg.</p>
+                      <p className="text-[10px] text-muted-foreground mt-0.5">{formatKg(k.volume)} · {formatNumber(k.registros)} reg.</p>
                       <button
-                        className="mt-2 flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors group/det"
+                        className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors group/det"
                         onClick={(e) => { e.stopPropagation(); setDrillDownTipo(k.tipoReceita ?? ""); }}
                       >
                         <BarChart2 className="w-3 h-3 group-hover/det:text-[oklch(0.65_0.20_145)] transition-colors" />
