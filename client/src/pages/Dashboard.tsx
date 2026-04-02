@@ -660,7 +660,7 @@ export default function Dashboard() {
                     }`}
                     onClick={() => setTipoReceitaFiltro(isActive ? null : (k.tipoReceita ?? null))}
                   >
-                    <CardContent className="p-4">
+                    <CardContent className="px-4 py-5">
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest leading-tight">
                           {tipoReceitaLabel(k.tipoReceita ?? "")}
