@@ -633,44 +633,52 @@ export default function Dashboard() {
           </Badge>
         </div>
       )}
-      {kpisTipo && kpisTipo.filter((k) => k.tipoReceita !== "DEVOLUCAO").length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {kpisTipo
-            .filter((k) => k.tipoReceita !== "DEVOLUCAO")
-            .map((k, i) => {
-              const isActive = tipoReceitaFiltro === k.tipoReceita;
-              return (
-                <Card
-                  key={k.tipoReceita}
-                  className={`border border-l-4 ${borderColors[i] ?? ""} bg-card group transition-all duration-150 ${
-                    isActive
-                      ? "ring-2 ring-offset-1 ring-offset-background ring-[oklch(0.65_0.20_145_/_0.5)] shadow-lg"
-                      : "card-hover cursor-pointer"
-                  }`}
-                  onClick={() => setTipoReceitaFiltro(isActive ? null : (k.tipoReceita ?? null))}
-                >
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between mb-3">
-                      <Badge variant="secondary" className="text-xs font-semibold">{tipoReceitaLabel(k.tipoReceita ?? "")}</Badge>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs text-muted-foreground">{formatNumber(k.clientes)} clientes</span>
-                        {isActive && <span className="text-[10px] text-[oklch(0.65_0.20_145)] font-semibold">● ativo</span>}
+      {(kpisTipo && kpisTipo.filter((k) => k.tipoReceita !== "DEVOLUCAO").length > 0) && (
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-3 items-stretch">
+          {/* Cards compactos de tipo de receita — 3 colunas */}
+          <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+            {kpisTipo
+              .filter((k) => k.tipoReceita !== "DEVOLUCAO")
+              .map((k, i) => {
+                const isActive = tipoReceitaFiltro === k.tipoReceita;
+                return (
+                  <Card
+                    key={k.tipoReceita}
+                    className={`border border-l-4 ${borderColors[i] ?? ""} bg-card group transition-all duration-150 ${
+                      isActive
+                        ? "ring-2 ring-offset-1 ring-offset-background ring-[oklch(0.65_0.20_145_/_0.5)] shadow-lg"
+                        : "card-hover cursor-pointer"
+                    }`}
+                    onClick={() => setTipoReceitaFiltro(isActive ? null : (k.tipoReceita ?? null))}
+                  >
+                    <CardContent className="p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <Badge variant="secondary" className="text-[10px] font-semibold px-1.5 py-0.5">{tipoReceitaLabel(k.tipoReceita ?? "")}</Badge>
+                        <div className="flex items-center gap-1">
+                          <span className="text-[10px] text-muted-foreground">{formatNumber(k.clientes)} clientes</span>
+                          {isActive && <span className="text-[9px] text-[oklch(0.65_0.20_145)] font-semibold">●</span>}
+                        </div>
                       </div>
-                    </div>
-                    <p className="stat-number text-foreground">{formatCurrency(k.faturamento)}</p>
-                    <p className="text-xs text-muted-foreground mt-1.5">{formatKg(k.volume)} · {formatNumber(k.registros)} registros</p>
-                    {/* Link Detalhar */}
-                    <button
-                      className="mt-3 flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors group/det"
-                      onClick={(e) => { e.stopPropagation(); setDrillDownTipo(k.tipoReceita ?? ""); }}
-                    >
-                      <BarChart2 className="w-3 h-3 group-hover/det:text-[oklch(0.65_0.20_145)] transition-colors" />
-                      <span className="group-hover/det:text-[oklch(0.65_0.20_145)] transition-colors">Detalhar</span>
-                    </button>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                      <p className="text-sm font-bold text-foreground tracking-tight leading-none break-all">{formatCurrency(k.faturamento)}</p>
+                      <p className="text-[10px] text-muted-foreground mt-1">{formatKg(k.volume)} · {formatNumber(k.registros)} reg.</p>
+                      <button
+                        className="mt-2 flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors group/det"
+                        onClick={(e) => { e.stopPropagation(); setDrillDownTipo(k.tipoReceita ?? ""); }}
+                      >
+                        <BarChart2 className="w-3 h-3 group-hover/det:text-[oklch(0.65_0.20_145)] transition-colors" />
+                        <span className="group-hover/det:text-[oklch(0.65_0.20_145)] transition-colors">Detalhar</span>
+                      </button>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+          </div>
+          {/* Representatividade por Projeto ao lado — 2 colunas */}
+          {projetosData && projetosData.length > 0 && (
+            <div className="lg:col-span-2">
+              <ProjetosBlock data={projetosData.map((p) => ({ ...p, faturamento: Number(p.faturamento), volume: Number(p.volume), clientes: Number(p.clientes) }))} />
+            </div>
+          )}
         </div>
       )}
 
@@ -864,10 +872,7 @@ export default function Dashboard() {
           )}
         </div>
       )}
-      {/* Representatividade por Projeto */}
-      {projetosData && projetosData.length > 0 && (
-        <ProjetosBlock data={projetosData.map((p) => ({ ...p, faturamento: Number(p.faturamento), volume: Number(p.volume), clientes: Number(p.clientes) }))} />
-      )}
+
       <DrillDownModal
         open={!!drillDownTipo}
         onClose={() => setDrillDownTipo(null)}
