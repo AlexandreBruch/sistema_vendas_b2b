@@ -77,7 +77,7 @@ function KpiCard({ label, sub, value, icon: Icon, iconClass, loading, onClick, a
             <Icon className="w-3.5 h-3.5" />
           </div>
         </div>
-        <p className="text-base font-bold text-foreground tracking-tight leading-none break-all">{loading ? "—" : value}</p>
+        <p className="text-sm font-bold text-foreground tracking-tight leading-none break-all">{loading ? "—" : value}</p>
         <div className="flex items-center gap-2 mt-1.5">
           {sub && <p className="text-[10px] text-muted-foreground">{sub}</p>}
           {!loading && atual != null && <YoYBadge atual={atual} anterior={anterior} />}
@@ -539,7 +539,7 @@ export default function Dashboard() {
       )}
 
       {/* KPI Cards — clique em Clientes navega para /clientes, Produtos para /produtos */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className={`grid gap-3 ${temDevolucao ? "grid-cols-2 md:grid-cols-3 lg:grid-cols-6" : "grid-cols-2 md:grid-cols-3 lg:grid-cols-5"}`}>
         {KPI_CONFIG.map((cfg) => (
           <KpiCard
             key={cfg.key}
@@ -558,38 +558,29 @@ export default function Dashboard() {
             }
           />
         ))}
-      </div>
-
-      {/* Devoluções */}
-      {temDevolucao && (
-        <Card
-          className="border border-[oklch(0.55_0.22_25_/_0.3)] bg-[oklch(0.55_0.22_25_/_0.06)] card-hover cursor-pointer"
-          onClick={() => setDrillDownTipo("DEVOLUCAO")}
-        >
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl icon-red flex items-center justify-center shrink-0">
-                <RotateCcw className="w-4 h-4" />
-              </div>
-              <div className="flex-1">
-                <p className="text-[11px] font-semibold text-[oklch(0.72_0.22_25)] uppercase tracking-widest">Devoluções no Período</p>
-                <div className="flex flex-wrap gap-4 mt-0.5">
-                  <span className="text-lg font-bold text-[oklch(0.72_0.22_25)]">
-                    − {formatCurrency(kpis?.faturamentoDevolucao)}
-                  </span>
-                  <span className="text-sm text-[oklch(0.65_0.22_25)] self-end">
-                    − {formatKg(kpis?.volumeDevolucao)}
-                  </span>
+        {/* Card de Devoluções integrado na grid */}
+        {temDevolucao && (
+          <Card
+            className="border border-[oklch(0.55_0.22_25_/_0.3)] bg-[oklch(0.55_0.22_25_/_0.06)] card-hover cursor-pointer transition-all duration-150"
+            onClick={() => setDrillDownTipo("DEVOLUCAO")}
+          >
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <p className="text-[10px] font-semibold text-[oklch(0.72_0.22_25)] uppercase tracking-widest leading-tight">Devoluções</p>
+                <div className="w-8 h-8 rounded-lg icon-red flex items-center justify-center shrink-0">
+                  <RotateCcw className="w-3.5 h-3.5" />
                 </div>
               </div>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="hidden sm:block text-right">Já subtraídas<br />do faturamento líquido</span>
-                <ChevronRight className="w-4 h-4 text-muted-foreground/50" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+              <p className="text-sm font-bold text-[oklch(0.72_0.22_25)] tracking-tight leading-none break-all">
+                − {formatCurrency(kpis?.faturamentoDevolucao)}
+              </p>
+              <p className="text-[10px] text-[oklch(0.65_0.22_25)] mt-1.5">
+                − {formatKg(kpis?.volumeDevolucao)}
+              </p>
+            </CardContent>
+          </Card>
+        )}
+      </div>
 
       {/* Card de Orçamento 2026 */}
       {orcamentoKpis && (
