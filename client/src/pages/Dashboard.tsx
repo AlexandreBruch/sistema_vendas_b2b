@@ -634,9 +634,9 @@ export default function Dashboard() {
         </div>
       )}
       {(kpisTipo && kpisTipo.filter((k) => k.tipoReceita !== "DEVOLUCAO").length > 0) && (
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-3 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-3 items-start">
           {/* Cards compactos de tipo de receita — 3 colunas */}
-          <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-3" style={{alignItems: 'start'}}>
             {kpisTipo
               .filter((k) => k.tipoReceita !== "DEVOLUCAO")
               .map((k, i) => {
@@ -644,7 +644,7 @@ export default function Dashboard() {
                 return (
                   <Card
                     key={k.tipoReceita}
-                    className={`border border-l-4 ${borderColors[i] ?? ""} bg-card group transition-all duration-150 ${
+                    className={`border border-l-4 ${borderColors[i] ?? ""} bg-card group transition-all duration-150 self-start !py-0 !gap-0 ${
                       isActive
                         ? "ring-2 ring-offset-1 ring-offset-background ring-[oklch(0.65_0.20_145_/_0.5)] shadow-lg"
                         : "card-hover cursor-pointer"
