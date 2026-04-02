@@ -382,6 +382,7 @@ export async function getClientesVendedor(vendedor: string, extraFiltros?: Filtr
       codParc: fatoVendas.codParc,
       razaoSocial: dimCliente.razaoSocial,
       perfilParceiro: fatoVendas.perfilParceiro,
+      uf: fatoVendas.uf,
       faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
       volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
       ultimaCompra: sql<string>`MAX(${fatoVendas.dtPrevEntregaEmbarque})`,
@@ -389,7 +390,7 @@ export async function getClientesVendedor(vendedor: string, extraFiltros?: Filtr
     .from(fatoVendas)
     .leftJoin(dimCliente, eq(fatoVendas.codParc, dimCliente.codParc))
     .where(whereCond)
-    .groupBy(fatoVendas.codParc, dimCliente.razaoSocial, fatoVendas.perfilParceiro)
+    .groupBy(fatoVendas.codParc, dimCliente.razaoSocial, fatoVendas.perfilParceiro, fatoVendas.uf)
     .orderBy(sql`SUM(${fatoVendas.valorPendente}) DESC`);
 }
 export async function getEvolucaoConsolidada(f: FiltrosGlobais) {
@@ -420,6 +421,7 @@ export async function getClientesConsolidados(f: FiltrosGlobais) {
       razaoSocial: dimCliente.razaoSocial,
       perfilParceiro: fatoVendas.perfilParceiro,
       nomeVendedor: fatoVendas.nomeVendedor,
+      uf: fatoVendas.uf,
       faturamento: sql<number>`COALESCE(SUM(${fatoVendas.valorPendente}), 0)`,
       volume: sql<number>`COALESCE(SUM(${fatoVendas.qtdPendenteKg}), 0)`,
       ultimaCompra: sql<string>`MAX(${fatoVendas.dtPrevEntregaEmbarque})`,
@@ -427,7 +429,7 @@ export async function getClientesConsolidados(f: FiltrosGlobais) {
     .from(fatoVendas)
     .leftJoin(dimCliente, eq(fatoVendas.codParc, dimCliente.codParc))
     .where(where)
-    .groupBy(fatoVendas.codParc, dimCliente.razaoSocial, fatoVendas.perfilParceiro, fatoVendas.nomeVendedor)
+    .groupBy(fatoVendas.codParc, dimCliente.razaoSocial, fatoVendas.perfilParceiro, fatoVendas.nomeVendedor, fatoVendas.uf)
     .orderBy(sql`SUM(${fatoVendas.valorPendente}) DESC`)
     .limit(20);
 }
