@@ -352,3 +352,13 @@
 - [x] Adicionar gráfico de barras horizontais de representatividade por estado na tela Por Cliente
 - [x] Gráfico responde aos filtros globais e ao cliente selecionado
 - [x] Adicionar coluna Estado (UF) na tabela Top Clientes da tela Por Vendedor
+
+## Filtros Dinâmicos Cruzados nos Gráficos
+- [ ] Dashboard: clique nas barras do gráfico de mercados filtra os demais componentes por mercado
+- [ ] Dashboard: clique no gráfico de Representatividade por Projeto filtra por projeto
+- [ ] Por Vendedor: clique nas barras do gráfico de evolução mensal filtra o período
+- [ ] Por Vendedor: clique nas barras do gráfico de comparativo de vendedores seleciona o vendedor
+- [ ] Por Cliente: clique nas barras do histórico global/individual filtra por mês
+- [ ] Por Cliente: clique nas barras de Representatividade por Estado filtra por UF
+- [ ] Por Produto: clique nas barras do gráfico de evolução filtra por mês
+- [ ] Por Produto: clique nas barras de top produtos seleciona o produto

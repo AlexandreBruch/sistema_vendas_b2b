@@ -366,14 +366,29 @@ export default function Vendedores() {
           {/* Evolução */}
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-base font-semibold">{tituloEvolucao}</CardTitle>
+              <CardTitle className="text-base font-semibold">
+                {tituloEvolucao}
+                <span className="text-[10px] text-muted-foreground font-normal ml-2">· clique para filtrar mês</span>
+              </CardTitle>
             </CardHeader>
             <CardContent>
               {evolucaoFormatada.length === 0 ? (
                 <div className="h-48 flex items-center justify-center text-muted-foreground text-sm">Sem dados</div>
               ) : (
                 <ResponsiveContainer width="100%" height={200}>
-                  <LineChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+                  <LineChart
+                    data={evolucaoFormatada}
+                    margin={{ top: 5, right: 10, left: 0, bottom: 5 }}
+                    onClick={(chartData) => {
+                      if (!chartData?.activePayload?.[0]) return;
+                      const mesLabel = chartData.activeLabel;
+                      const original = evolucaoFormatada.find((e) => e.mesLabel === mesLabel);
+                      if (!original?.mes) return;
+                      const [ano, m] = (original.mes as string).split("-");
+                      setFiltros((f) => ({ ...f, dataInicio: `${ano}-${m}-01`, dataFim: `${ano}-${m}-31` }));
+                    }}
+                    style={{ cursor: "pointer" }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
                     <XAxis dataKey="mesLabel" tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
@@ -444,19 +459,30 @@ export default function Vendedores() {
       {(performance ?? []).length > 0 && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold">Comparativo de Faturamento por Vendedor</CardTitle>
+            <CardTitle className="text-base font-semibold">
+              Comparativo de Faturamento por Vendedor
+              <span className="text-[10px] text-muted-foreground font-normal ml-2">· clique para selecionar vendedor</span>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart
                 data={(performance ?? []).map((v) => ({
                   nome: v.nomeVendedor?.replace(/^\d+ - /, "") ?? "-",
+                  nomeCompleto: v.nomeVendedor ?? "",
                   "Venda Firme":  Number(v.vendaFirme  ?? 0),
                   "Forecast":     Number(v.forecast    ?? 0),
                   "Novo Projeto": Number(v.novoProjeto ?? 0),
                   _selected: vendedorSelecionado === v.nomeVendedor,
                 }))}
                 margin={{ top: 5, right: 10, left: 0, bottom: 20 }}
+                onClick={(chartData) => {
+                  if (!chartData?.activePayload?.[0]) return;
+                  const nomeCompleto = (chartData.activePayload[0].payload as any).nomeCompleto;
+                  if (!nomeCompleto) return;
+                  setVendedorSelecionado(vendedorSelecionado === nomeCompleto ? null : nomeCompleto);
+                }}
+                style={{ cursor: "pointer" }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
                 <XAxis dataKey="nome" tick={{ fontSize: 11, fill: "oklch(0.52 0.012 265)" }} angle={-20} textAnchor="end" axisLine={false} tickLine={false} />

@@ -225,12 +225,14 @@ export default function Clientes() {
   );
 
   const historicoFormatado = (historico ?? []).map((h) => ({
+    mes: h.mes,
     mesLabel: formatMes(h.mes ?? ""),
     faturamento: Number(h.faturamento),
     volume: Number(h.volume),
   }));
 
   const historicoGlobalFormatado = (historicoGlobal ?? []).map((h) => ({
+    mes: h.mes,
     mesLabel: formatMes(h.mes ?? ""),
     faturamento: Number(h.faturamento),
     volume: Number(h.volume),
@@ -336,14 +338,29 @@ export default function Clientes() {
               {/* Histórico Global */}
               <Card>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-semibold">Evolução Mensal Consolidada</CardTitle>
+                  <CardTitle className="text-sm font-semibold">
+                    Evolução Mensal Consolidada
+                    <span className="text-[10px] text-muted-foreground font-normal ml-2">· clique para filtrar mês</span>
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   {historicoGlobalFormatado.length === 0 ? (
                     <div className="h-40 flex items-center justify-center text-muted-foreground text-sm">Carregando...</div>
                   ) : (
                     <ResponsiveContainer width="100%" height={160}>
-                      <BarChart data={historicoGlobalFormatado} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+                      <BarChart
+                        data={historicoGlobalFormatado}
+                        margin={{ top: 5, right: 10, left: 0, bottom: 5 }}
+                        onClick={(chartData) => {
+                          if (!chartData?.activePayload?.[0]) return;
+                          const mesLabel = chartData.activeLabel;
+                          const original = historicoGlobalFormatado.find((h) => h.mesLabel === mesLabel);
+                          if (!original?.mes) return;
+                          const [ano, m] = (original.mes as string).split("-");
+                          setFiltros((f) => ({ ...f, dataInicio: `${ano}-${m}-01`, dataFim: `${ano}-${m}-31` }));
+                        }}
+                        style={{ cursor: "pointer" }}
+                      >
                         <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
                         <XAxis dataKey="mesLabel" tick={{ fontSize: 10 }} />
                         <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
@@ -467,14 +484,29 @@ export default function Clientes() {
               {/* Histórico */}
               <Card>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-semibold">Histórico de Compras</CardTitle>
+                  <CardTitle className="text-sm font-semibold">
+                    Histórico de Compras
+                    <span className="text-[10px] text-muted-foreground font-normal ml-2">· clique para filtrar mês</span>
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   {historicoFormatado.length === 0 ? (
                     <div className="h-40 flex items-center justify-center text-muted-foreground text-sm">Sem histórico</div>
                   ) : (
                     <ResponsiveContainer width="100%" height={160}>
-                      <BarChart data={historicoFormatado} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+                      <BarChart
+                        data={historicoFormatado}
+                        margin={{ top: 5, right: 10, left: 0, bottom: 5 }}
+                        onClick={(chartData) => {
+                          if (!chartData?.activePayload?.[0]) return;
+                          const mesLabel = chartData.activeLabel;
+                          const original = historicoFormatado.find((h) => h.mesLabel === mesLabel);
+                          if (!original?.mes) return;
+                          const [ano, m] = (original.mes as string).split("-");
+                          setFiltros((f) => ({ ...f, dataInicio: `${ano}-${m}-01`, dataFim: `${ano}-${m}-31` }));
+                        }}
+                        style={{ cursor: "pointer" }}
+                      >
                         <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" />
                         <XAxis dataKey="mesLabel" tick={{ fontSize: 10 }} />
                         <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />

@@ -61,6 +61,7 @@ export default function Produtos() {
   );
 
   const evolucaoFormatada = (evolucaoRaw ?? []).map((e) => ({
+    mes: e.mes,
     mesLabel: formatMes(e.mes ?? ""),
     faturamento: Number(e.faturamento),
     volume: Number(e.volume),
@@ -177,7 +178,10 @@ export default function Produtos() {
           {/* Gráfico de evolução — sempre visível */}
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold">{tituloEvolucao}</CardTitle>
+              <CardTitle className="text-sm font-semibold">
+                {tituloEvolucao}
+                <span className="text-[10px] text-muted-foreground font-normal ml-2">· clique para filtrar mês</span>
+              </CardTitle>
               {!produtoSelecionado && (
                 <p className="text-[10px] text-muted-foreground">Selecione um produto para ver a evolução individual</p>
               )}
@@ -187,7 +191,19 @@ export default function Produtos() {
                 <div className="h-40 flex items-center justify-center text-muted-foreground text-sm">Carregando...</div>
               ) : (
                 <ResponsiveContainer width="100%" height={180}>
-                  <LineChart data={evolucaoFormatada} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+                  <LineChart
+                    data={evolucaoFormatada}
+                    margin={{ top: 5, right: 10, left: 0, bottom: 5 }}
+                    onClick={(chartData) => {
+                      if (!chartData?.activePayload?.[0]) return;
+                      const mesLabel = chartData.activeLabel;
+                      const original = evolucaoFormatada.find((e) => e.mesLabel === mesLabel);
+                      if (!original?.mes) return;
+                      const [ano, m] = (original.mes as string).split("-");
+                      setFiltros((f) => ({ ...f, dataInicio: `${ano}-${m}-01`, dataFim: `${ano}-${m}-31` }));
+                    }}
+                    style={{ cursor: "pointer" }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" vertical={false} />
                     <XAxis dataKey="mesLabel" tick={{ fontSize: 10, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fontSize: 10, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />
@@ -205,13 +221,18 @@ export default function Produtos() {
       {(produtos ?? []).length > 0 && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold">Top 10 Produtos por Faturamento</CardTitle>
+            <CardTitle className="text-base font-semibold">
+              Top 10 Produtos por Faturamento
+              <span className="text-[10px] text-muted-foreground font-normal ml-2">· clique para selecionar produto</span>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={260}>
               <BarChart
                 data={(produtos ?? []).slice(0, 10).map((p, i) => ({
                   nome: (p.nomeProduto ?? "-").substring(0, 22),
+                  codProduto: p.codProduto,
+                  nomeProduto: p.nomeProduto ?? "",
                   faturamento: Number(p.faturamento),
                   clientes: Number(p.clientes),
                   colorIndex: i,
@@ -219,6 +240,17 @@ export default function Produtos() {
                 }))}
                 layout="vertical"
                 margin={{ top: 5, right: 80, left: 10, bottom: 5 }}
+                onClick={(chartData) => {
+                  if (!chartData?.activePayload?.[0]) return;
+                  const payload = chartData.activePayload[0].payload as any;
+                  if (!payload?.codProduto) return;
+                  setProdutoSelecionado(
+                    produtoSelecionado?.codProduto === payload.codProduto
+                      ? null
+                      : { codProduto: payload.codProduto, nome: payload.nomeProduto }
+                  );
+                }}
+                style={{ cursor: "pointer" }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.22 0.008 265)" horizontal={false} />
                 <XAxis type="number" tick={{ fontSize: 10, fill: "oklch(0.52 0.012 265)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`} />

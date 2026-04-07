@@ -308,13 +308,16 @@ function SegmentosBlock({ data }: { data: { segmento: string | null; faturamento
 };
 const PROJ_FALLBACK = "oklch(0.72 0.22 310)";
 
-function ProjetosBlock({ data }: { data: { projeto: string | null; faturamento: number; volume: number; clientes: number }[] }) {
+function ProjetosBlock({ data, onSelect, selected }: { data: { projeto: string | null; faturamento: number; volume: number; clientes: number }[]; onSelect?: (projeto: string | null) => void; selected?: string | null }) {
   const totalFat = data.reduce((s, r) => s + Number(r.faturamento), 0);
   const sorted = [...data].sort((a, b) => Number(b.faturamento) - Number(a.faturamento));
   return (
     <Card className="border border-border bg-card">
       <CardHeader className="pb-2 pt-5 px-5">
-        <CardTitle className="text-sm font-semibold text-foreground">Representatividade por Projeto</CardTitle>
+        <CardTitle className="text-sm font-semibold text-foreground">
+          Representatividade por Projeto
+          {onSelect && <span className="text-[10px] text-muted-foreground font-normal ml-2">· clique para filtrar</span>}
+        </CardTitle>
       </CardHeader>
       <CardContent className="px-5 pb-5 space-y-3">
         {sorted.map((p) => {
@@ -322,8 +325,15 @@ function ProjetosBlock({ data }: { data: { projeto: string | null; faturamento: 
           const pct = totalFat > 0 ? (fat / totalFat) * 100 : 0;
           const label = p.projeto ?? "Sem projeto";
           const color = PROJ_COLORS[label] ?? PROJ_FALLBACK;
+          const isActive = selected === label;
+          const isInactive = selected !== null && selected !== undefined && !isActive;
           return (
-            <div key={label} className="space-y-1.5">
+            <div
+              key={label}
+              className={`space-y-1.5 rounded-lg px-2 py-1 transition-all duration-150 ${onSelect ? "cursor-pointer hover:bg-accent/30" : ""} ${isActive ? "bg-accent/40 ring-1 ring-inset" : ""} ${isInactive ? "opacity-40" : ""}`}
+              style={isActive ? { outline: `2px solid ${color}`, outlineOffset: "-1px" } : {}}
+              onClick={() => onSelect?.(isActive ? null : label)}
+            >
               <div className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2 min-w-0">
                   <div className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: color }} />
@@ -365,13 +375,16 @@ const CLI_COLORS = [
   "oklch(0.66 0.18 165)",  // esmeralda
 ];
 
-function ClientesTopBlock({ data }: { data: { razaoSocial: string; faturamento: number; volume: number; produtos: number }[] }) {
+function ClientesTopBlock({ data, onNavigate }: { data: { razaoSocial: string; faturamento: number; volume: number; produtos: number; codParc?: number }[]; onNavigate?: (codParc: number) => void }) {
   const totalFat = data.reduce((s, r) => s + Number(r.faturamento), 0);
   const top = data.slice(0, 10);
   return (
     <Card className="border border-border bg-card">
       <CardHeader className="pb-2 pt-4 px-5">
-        <CardTitle className="text-sm font-semibold text-foreground">Top Clientes por Faturamento</CardTitle>
+        <CardTitle className="text-sm font-semibold text-foreground">
+          Top Clientes por Faturamento
+          {onNavigate && <span className="text-[10px] text-muted-foreground font-normal ml-2">· clique para ver detalhes</span>}
+        </CardTitle>
       </CardHeader>
       <CardContent className="px-5 pb-4">
         <div className="space-y-2.5">
@@ -381,7 +394,11 @@ function ClientesTopBlock({ data }: { data: { razaoSocial: string; faturamento: 
             const color = CLI_COLORS[i % CLI_COLORS.length];
             const label = cli.razaoSocial || "Cliente";
             return (
-              <div key={i} className="space-y-1">
+              <div
+                key={i}
+                className={`space-y-1 rounded-lg px-1.5 py-0.5 transition-all duration-150 ${onNavigate && cli.codParc ? "cursor-pointer hover:bg-accent/30" : ""}`}
+                onClick={() => onNavigate && cli.codParc ? onNavigate(cli.codParc) : undefined}
+              >
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2 min-w-0">
                     <div className="w-2 h-2 rounded-full shrink-0" style={{ background: color }} />
@@ -411,11 +428,16 @@ export default function Dashboard() {
   const [filtros, setFiltros] = useState<Filtros>({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });
   const [drillDownTipo, setDrillDownTipo] = useState<string | null>(null);
   const [tipoReceitaFiltro, setTipoReceitaFiltro] = useState<string | null>(null);
+  const [projetoFiltroLocal, setProjetoFiltroLocal] = useState<string | null>(null);
 
-  // Filtros combinados: inclui tipoReceita quando selecionado
+  // Filtros combinados: inclui tipoReceita e projeto local quando selecionados
   const filtrosCombinados = useMemo(
-    () => tipoReceitaFiltro ? { ...filtros, tipoReceita: tipoReceitaFiltro } : filtros,
-    [filtros, tipoReceitaFiltro]
+    () => {
+      let f: typeof filtros = tipoReceitaFiltro ? { ...filtros, tipoReceita: tipoReceitaFiltro } : filtros;
+      if (projetoFiltroLocal) f = { ...f, projeto: projetoFiltroLocal };
+      return f;
+    },
+    [filtros, tipoReceitaFiltro, projetoFiltroLocal]
   );
 
   const { data: kpis, isLoading: loadingKpis } = trpc.dashboard.kpis.useQuery(filtrosCombinados);
@@ -623,7 +645,11 @@ export default function Dashboard() {
           )}
           {projetosData && projetosData.length > 0 && (
             <div>
-              <ProjetosBlock data={projetosData.map((p) => ({ ...p, faturamento: Number(p.faturamento), volume: Number(p.volume), clientes: Number(p.clientes) }))} />
+              <ProjetosBlock
+                data={projetosData.map((p) => ({ ...p, faturamento: Number(p.faturamento), volume: Number(p.volume), clientes: Number(p.clientes) }))}
+                onSelect={(proj) => setProjetoFiltroLocal(proj)}
+                selected={projetoFiltroLocal}
+              />
             </div>
           )}
         </div>
@@ -870,7 +896,9 @@ export default function Dashboard() {
                 faturamento: Number(c.faturamento),
                 volume: Number(c.volume),
                 produtos: Number(c.produtos),
+                codParc: c.codParc ?? undefined,
               }))}
+              onNavigate={(codParc) => navigate(`/clientes?codParc=${codParc}`)}
             />
           )}
         </div>
