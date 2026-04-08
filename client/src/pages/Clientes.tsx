@@ -183,6 +183,8 @@ export default function Clientes() {
   const [filtros, setFiltros] = useState<Filtros>({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });
   const [busca, setBusca] = useState("");
   const [clienteSelecionado, setClienteSelecionado] = useState<{ codParc: number; nome: string } | null>(null);
+  const PAGE_SIZE = 30;
+  const [paginaAtual, setPaginaAtual] = useState(1);
 
   const { data: clientes, isLoading } = trpc.clientes.lista.useQuery(filtros);
 
@@ -224,6 +226,12 @@ export default function Clientes() {
     !busca || (c.razaoSocial ?? "").toLowerCase().includes(busca.toLowerCase())
   );
 
+  // Paginação: resetar ao mudar busca ou filtros
+  useEffect(() => { setPaginaAtual(1); }, [busca, filtros]);
+
+  const clientesPaginados = clientesFiltrados.slice(0, paginaAtual * PAGE_SIZE);
+  const temMais = clientesPaginados.length < clientesFiltrados.length;
+
   const historicoFormatado = (historico ?? []).map((h) => ({
     mes: h.mes,
     mesLabel: formatMes(h.mes ?? ""),
@@ -256,7 +264,7 @@ export default function Clientes() {
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-semibold flex items-center gap-2">
               <ShoppingBag className="w-4 h-4 text-primary" />
-              Clientes ({clientesFiltrados.length})
+              Clientes ({clientesFiltrados.length > 0 ? `${clientesPaginados.length} de ${clientesFiltrados.length}` : "0"})
             </CardTitle>
             <div className="relative mt-2">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
@@ -275,7 +283,7 @@ export default function Clientes() {
               <div className="p-6 text-center text-muted-foreground text-sm">Nenhum cliente encontrado</div>
             ) : (
               <div className="divide-y divide-border">
-                {clientesFiltrados.map((c) => {
+                {clientesPaginados.map((c) => {
                   const { label, color } = getStatusCliente(c.ultimaCompra);
                   const isSelected = clienteSelecionado?.codParc === c.codParc;
                   return (
@@ -301,6 +309,14 @@ export default function Clientes() {
                     </button>
                   );
                 })}
+                {temMais && (
+                  <button
+                    onClick={() => setPaginaAtual((p) => p + 1)}
+                    className="w-full py-3 text-sm text-primary hover:text-primary/80 hover:bg-accent/30 transition-colors font-medium border-t border-border"
+                  >
+                    Carregar mais ({clientesFiltrados.length - clientesPaginados.length} restantes)
+                  </button>
+                )}
               </div>
             )}
           </CardContent>

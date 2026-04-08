@@ -366,3 +366,9 @@
 ## Correção de Layout - Tela Por Cliente
 - [x] Corrigir painel direito (visão consolidada): gráfico de evolução sobrepondo card Top Produtos
 - [x] Garantir espaçamento correto entre os blocos do painel direito
+
+## Paginação na Lista de Clientes
+- [x] Adicionar parâmetros limit/offset no endpoint clientes.lista no backend
+- [x] Exibir os primeiros 30 clientes na lista da tela Por Cliente
+- [x] Adicionar botão "Carregar mais" que acrescenta mais 30 ao clicar
+- [x] Exibir contador "X de Y clientes" na lista
