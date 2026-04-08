@@ -182,6 +182,7 @@ export default function Clientes() {
   const search = useSearch();
   const [filtros, setFiltros] = useState<Filtros>({ dataInicio: "2026-01-01", dataFim: "2026-12-31" });
   const [busca, setBusca] = useState("");
+  const [filtroStatus, setFiltroStatus] = useState<"todos" | "ativo" | "emRisco" | "inativo">("todos");
   const [clienteSelecionado, setClienteSelecionado] = useState<{ codParc: number; nome: string } | null>(null);
   const PAGE_SIZE = 30;
   const [paginaAtual, setPaginaAtual] = useState(1);
@@ -222,12 +223,25 @@ export default function Clientes() {
   );
   const vendasEstado = clienteSelecionado ? vendasEstadoCliente : vendasEstadoGlobal;
 
-  const clientesFiltrados = (clientes ?? []).filter((c) =>
-    !busca || (c.razaoSocial ?? "").toLowerCase().includes(busca.toLowerCase())
-  );
+  const clientesFiltrados = (clientes ?? []).filter((c) => {
+    const matchBusca = !busca || (c.razaoSocial ?? "").toLowerCase().includes(busca.toLowerCase());
+    if (!matchBusca) return false;
+    if (filtroStatus === "todos") return true;
+    const { label } = getStatusCliente(c.ultimaCompra);
+    if (filtroStatus === "ativo") return label === "Ativo";
+    if (filtroStatus === "emRisco") return label === "Em Risco";
+    if (filtroStatus === "inativo") return label === "Inativo";
+    return true;
+  });
 
-  // Paginação: resetar ao mudar busca ou filtros
-  useEffect(() => { setPaginaAtual(1); }, [busca, filtros]);
+  // Contadores por status para exibir nos botões
+  const todosClientes = clientes ?? [];
+  const countAtivos = todosClientes.filter((c) => getStatusCliente(c.ultimaCompra).label === "Ativo").length;
+  const countEmRisco = todosClientes.filter((c) => getStatusCliente(c.ultimaCompra).label === "Em Risco").length;
+  const countInativos = todosClientes.filter((c) => getStatusCliente(c.ultimaCompra).label === "Inativo").length;
+
+  // Paginação: resetar ao mudar busca, filtros ou status
+  useEffect(() => { setPaginaAtual(1); }, [busca, filtros, filtroStatus]);
 
   const clientesPaginados = clientesFiltrados.slice(0, paginaAtual * PAGE_SIZE);
   const temMais = clientesPaginados.length < clientesFiltrados.length;
@@ -274,6 +288,25 @@ export default function Clientes() {
                 onChange={(e) => setBusca(e.target.value)}
                 className="pl-8 h-8 text-sm"
               />
+            </div>
+            {/* Filtros de status */}
+            <div className="flex gap-1.5 mt-2 flex-wrap">
+              {([
+                { key: "todos", label: "Todos", count: todosClientes.length, cls: "bg-muted/60 text-muted-foreground hover:bg-muted" },
+                { key: "ativo", label: "Ativo", count: countAtivos, cls: "bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20" },
+                { key: "emRisco", label: "Em Risco", count: countEmRisco, cls: "bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500/20 border border-yellow-500/20" },
+                { key: "inativo", label: "Inativo", count: countInativos, cls: "bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20" },
+              ] as const).map(({ key, label, count, cls }) => (
+                <button
+                  key={key}
+                  onClick={() => setFiltroStatus(key)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all ${cls} ${
+                    filtroStatus === key ? "ring-2 ring-primary/50 opacity-100" : "opacity-70"
+                  }`}
+                >
+                  {label} <span className="ml-1 opacity-80">{count}</span>
+                </button>
+              ))}
             </div>
           </CardHeader>
           <CardContent className="p-0 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 320px)' }}>

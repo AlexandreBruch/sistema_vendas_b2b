@@ -372,3 +372,8 @@
 - [x] Exibir os primeiros 30 clientes na lista da tela Por Cliente
 - [x] Adicionar botão "Carregar mais" que acrescenta mais 30 ao clicar
 - [x] Exibir contador "X de Y clientes" na lista
+
+## Filtro de Status na Lista de Clientes
+- [x] Adicionar botões de filtro Ativo / Em Risco / Inativo / Todos na lista de clientes
+- [x] Filtro de status combina com busca por texto e reseta a paginação
+- [x] Exibir contador de clientes por status nos botões
