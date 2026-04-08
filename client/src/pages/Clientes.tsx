@@ -307,7 +307,7 @@ export default function Clientes() {
         </Card>
 
         {/* Detalhes do cliente */}
-        <div className="lg:col-span-3 flex flex-col gap-4" style={{ maxHeight: 'calc(100vh - 320px)', overflow: 'hidden' }}>
+        <div className="lg:col-span-3 flex flex-col gap-4 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 320px)' }}>
           {!clienteSelecionado ? (
             <>
               {/* KPIs Globais */}
@@ -407,11 +407,11 @@ export default function Clientes() {
               </Card>
               {/* Gráfico de Vendas por Estado */}
               {(vendasEstado ?? []).length > 0 && (
-                <Card className="flex flex-col flex-1">
+                <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-semibold">Representatividade por Estado</CardTitle>
                   </CardHeader>
-                  <CardContent className="flex-1 overflow-y-auto">
+                  <CardContent className="pb-4">
                     <div className="space-y-2">
                       {(vendasEstado ?? []).slice(0, 10).map((e, i) => (
                         <div key={e.uf} className="flex items-center gap-2">
@@ -553,11 +553,11 @@ export default function Clientes() {
               </Card>
               {/* Vendas por Estado — cliente individual */}
               {(vendasEstadoCliente ?? []).length > 0 && (
-                <Card className="flex flex-col flex-1">
+                <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-semibold">Representatividade por Estado</CardTitle>
                   </CardHeader>
-                  <CardContent className="flex-1 overflow-y-auto">
+                  <CardContent className="pb-4">
                     <div className="space-y-2">
                       {(vendasEstadoCliente ?? []).slice(0, 10).map((e, i) => (
                         <div key={e.uf} className="flex items-center gap-2">

@@ -354,11 +354,15 @@
 - [x] Adicionar coluna Estado (UF) na tabela Top Clientes da tela Por Vendedor
 
 ## Filtros Dinâmicos Cruzados nos Gráficos
-- [ ] Dashboard: clique nas barras do gráfico de mercados filtra os demais componentes por mercado
-- [ ] Dashboard: clique no gráfico de Representatividade por Projeto filtra por projeto
-- [ ] Por Vendedor: clique nas barras do gráfico de evolução mensal filtra o período
-- [ ] Por Vendedor: clique nas barras do gráfico de comparativo de vendedores seleciona o vendedor
-- [ ] Por Cliente: clique nas barras do histórico global/individual filtra por mês
-- [ ] Por Cliente: clique nas barras de Representatividade por Estado filtra por UF
-- [ ] Por Produto: clique nas barras do gráfico de evolução filtra por mês
-- [ ] Por Produto: clique nas barras de top produtos seleciona o produto
+- [x] Dashboard: clique nas barras do gráfico de mercados filtra os demais componentes por mercado
+- [x] Dashboard: clique no gráfico de Representatividade por Projeto filtra por projeto
+- [x] Por Vendedor: clique nas barras do gráfico de evolução mensal filtra o período
+- [x] Por Vendedor: clique nas barras do gráfico de comparativo de vendedores seleciona o vendedor
+- [x] Por Cliente: clique nas barras do histórico global/individual filtra por mês
+- [x] Por Cliente: clique nas barras de Representatividade por Estado filtra por UF
+- [x] Por Produto: clique nas barras do gráfico de evolução filtra por mês
+- [x] Por Produto: clique nas barras de top produtos seleciona o produto
+
+## Correção de Layout - Tela Por Cliente
+- [x] Corrigir painel direito (visão consolidada): gráfico de evolução sobrepondo card Top Produtos
+- [x] Garantir espaçamento correto entre os blocos do painel direito
